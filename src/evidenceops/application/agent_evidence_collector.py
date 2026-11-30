@@ -38,7 +38,9 @@ class AgentEvidenceCollector:
 							tool_result.error_message or "工具执行失败")
 					continue
 				try:
-					if tool_result.tool_name in ("search_knowledge","query_parsed_logs"):
+					if tool_result.bound_evidences is not None:
+						evidences.extend(tool_result.bound_evidences)
+					elif tool_result.tool_name in ("search_knowledge","query_parsed_logs"):
 						if tool_result.bound_evidences is None:
 							raise ToolCollectionError("EVIDENCE_COLLECTION_FAILED","知识结果没有绑定证据")
 						evidences.extend(tool_result.bound_evidences)
@@ -49,7 +51,9 @@ class AgentEvidenceCollector:
 					if conversion_error is None:
 						conversion_error=error
 			if loop_result.error_code is not None:
-				raise AgentCollectionError(loop_result.error_code,loop_result.error_message or "Agent Loop执行失败")
+					details={"context_budget_failure":loop_result.context_budget_failure} if loop_result.context_budget_failure else None
+					if loop_result.error_detail_code is not None: details={"code":loop_result.error_detail_code}
+					raise AgentCollectionError(loop_result.error_code,loop_result.error_message or "Agent Loop执行失败",details=details)
 			if control is not None:
 				control.check()
 			if budget is not None:

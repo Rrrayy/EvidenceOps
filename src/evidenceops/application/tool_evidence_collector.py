@@ -26,10 +26,13 @@ class ToolEvidenceCollector:
 
 		return (self._evidence_from_result(run,result),)
 
-	def collect_result(self,run:DiagnosisRun,result:ToolResult)->Evidence:
+	def collect_result(self,run:DiagnosisRun|str,result:ToolResult)->Evidence:
 		return self._evidence_from_result(run,result)
 
-	def _evidence_from_result(self,run:DiagnosisRun,result:ToolResult)->Evidence:
+	def _evidence_from_result(self,run:DiagnosisRun|str,result:ToolResult)->Evidence:
+		run_id=run.run_id if isinstance(run,DiagnosisRun) else run
+		if not isinstance(run_id,str) or not run_id.strip():
+			raise ToolCollectionError("INVALID_TOOL_RESULT","Run ID无效")
 		if not result.ok:
 			raise ToolCollectionError(
 				error_code=result.error_code or "TOOL_EXECUTION_FAILED",
@@ -40,23 +43,23 @@ class ToolEvidenceCollector:
 			raise ToolCollectionError(error_code="INVALID_TOOL_RESULT",error_message="工具成功结果必须是JSON对象")
 
 		if result.tool_name=="query_thread_pool_snapshot":
-			return self._thread_pool_evidence(run,result)
+			return self._thread_pool_evidence(run_id,result)
 
 		if result.tool_name=="query_service_logs":
-			return self._log_evidence(run,result)
+			return self._log_evidence(run_id,result)
 
 		if result.tool_name=="query_service_metrics":
-			return self._metric_evidence(run,result)
+			return self._metric_evidence(run_id,result)
 
 		if result.tool_name=="query_service_config":
-			return self._config_evidence(run,result)
+			return self._config_evidence(run_id,result)
 
 		raise ToolCollectionError(
 			error_code="UNSUPPORTED_TOOL_RESULT",
 			error_message=f"当前Collector不支持工具:{result.tool_name}",
 		)
 
-	def _thread_pool_evidence(self,run:DiagnosisRun,result:ToolResult)->Evidence:
+	def _thread_pool_evidence(self,run_id:str,result:ToolResult)->Evidence:
 		data=result.data
 		observed_at=self._parse_observed_at(data.get("observed_at"))
 		content=self._build_canonical_content(data)
@@ -79,7 +82,7 @@ class ToolEvidenceCollector:
 
 		return Evidence(
 			evidence_id=evidence_id,
-			run_id=run.run_id,
+			run_id=run_id,
 			source=EvidenceSource.METRIC,
 			observed_at=observed_at,
 			summary=(
@@ -93,9 +96,12 @@ class ToolEvidenceCollector:
 			),
 			content_hash=content_hash,
 			source_version="mock-v1",
+			content_snapshot=content,
+			source_metadata={"service_name":service_name,"active_threads":active_threads,
+				"thread_limit":thread_limit,"pending_tasks":pending_tasks,"observed_at":observed_at.isoformat()},
 		)
 
-	def _log_evidence(self,run:DiagnosisRun,result:ToolResult)->Evidence:
+	def _log_evidence(self,run_id:str,result:ToolResult)->Evidence:
 		data=result.data
 		matches=data.get("matches")
 		total_count=data.get("total_count")
@@ -163,7 +169,7 @@ class ToolEvidenceCollector:
 
 		return Evidence(
 			evidence_id=evidence_id,
-			run_id=run.run_id,
+			run_id=run_id,
 			source=EvidenceSource.LOG,
 			observed_at=observed_at,
 			summary=(
@@ -174,9 +180,13 @@ class ToolEvidenceCollector:
 			source_ref=f"{source_ref}:{line_range}",
 			content_hash=content_hash,
 			source_version="local-jsonl-v1",
+			content_snapshot=content,
+			source_metadata={"service_name":service_name,"environment":environment,
+				"line_numbers":line_numbers,"line_range":line_range,"total_count":total_count,
+				"returned_count":returned_count,"truncated":truncated},
 		)
 
-	def _metric_evidence(self,run:DiagnosisRun,result:ToolResult)->Evidence:
+	def _metric_evidence(self,run_id:str,result:ToolResult)->Evidence:
 		data=result.data
 		samples=data.get("samples")
 		total_count=data.get("total_count")
@@ -260,7 +270,7 @@ class ToolEvidenceCollector:
 
 		return Evidence(
 			evidence_id=evidence_id,
-			run_id=run.run_id,
+			run_id=run_id,
 			source=EvidenceSource.METRIC,
 			observed_at=sample_times[0],
 			summary=(
@@ -271,9 +281,14 @@ class ToolEvidenceCollector:
 			source_ref=f"{source_ref}:{line_range}",
 			content_hash=content_hash,
 			source_version=source_version,
+			content_snapshot=content,
+			source_metadata={"service_name":service_name,"environment":environment,
+				"line_numbers":line_numbers,"line_range":line_range,"total_count":total_count,
+				"returned_count":returned_count,"truncated":truncated,
+				"start_time":data["start_time"],"end_time":data["end_time"]},
 		)
 
-	def _config_evidence(self,run:DiagnosisRun,result:ToolResult)->Evidence:
+	def _config_evidence(self,run_id:str,result:ToolResult)->Evidence:
 		data=result.data
 		service_name=data.get("service_name")
 		environment=data.get("environment")
@@ -322,7 +337,7 @@ class ToolEvidenceCollector:
 		content_hash=sha256(content.encode("utf-8")).hexdigest()
 		return Evidence(
 			evidence_id=evidence_id,
-			run_id=run.run_id,
+			run_id=run_id,
 			source=EvidenceSource.CONFIG,
 			# 配置证据使用版本生效时间，查询时刻单独保留在摘要和工具数据中。
 			observed_at=start_time,
@@ -334,6 +349,11 @@ class ToolEvidenceCollector:
 			source_ref=f"{source_ref}:line:{line_number}",
 			content_hash=content_hash,
 			source_version=source_version,
+			content_snapshot=content,
+			source_metadata={"service_name":service_name,"environment":environment,
+				"line_number":line_number,"config_version":version,"at_time":at_time.isoformat(),
+				"effective_from":start_time.isoformat(),
+				"effective_until":end_time.isoformat() if end_time else None},
 		)
 
 	@staticmethod
@@ -365,4 +385,4 @@ class ToolEvidenceCollector:
 
 	@staticmethod
 	def _build_canonical_content(data:dict[str,Any])->str:
-		return json.dumps(data,ensure_ascii=False,sort_keys=True,separators=(",",":"))
+		return json.dumps(data,ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False)

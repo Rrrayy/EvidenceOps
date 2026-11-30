@@ -11,6 +11,7 @@ from uuid import uuid4
 from evidenceops.application.llm_gateway import LLMGateway,ModelGatewayError
 from evidenceops.application.model_protocol import FinalAnswer,ModelCallResult,ModelRequest,StructuredFinalAnswer,ToolCall,ToolCallBatch
 from evidenceops.application.tool_runtime import ToolResult,ToolRuntime,ToolSpec
+from evidenceops.application.tool_evidence_collector import ToolEvidenceCollector
 from evidenceops.application.run_events import RunEvents
 from evidenceops.application.run_budget import RunBudget,RunBudgetExceeded
 from evidenceops.application.run_control import RunCancelled,RunControl
@@ -29,6 +30,8 @@ class AgentLoopResult:
 	error_message:str|None=None
 	execution_records:tuple[ExecutionRecord,...]=()
 	context_audits:tuple[ContextAudit,...]=()
+	context_budget_failure:dict[str,Any]|None=None
+	error_detail_code:str|None=None
 
 
 class AgentLoop:
@@ -42,6 +45,7 @@ class AgentLoop:
 		max_steps:int=3,
 		response_format:str="text",
 		context_config:ContextConfig|None=None,
+		evidence_collector:ToolEvidenceCollector|None=None,
 	)->None:
 		if not isinstance(model,str) or not model.strip():
 			raise ValueError("model不能为空")
@@ -64,6 +68,7 @@ class AgentLoop:
 		self._response_format=response_format
 		self._context_config=context_config
 		self._context_assembler=ContextAssembler(context_config) if context_config is not None else None
+		self._evidence_collector=evidence_collector
 
 	def run(self,prompt:str,run_id:str|None=None,events:RunEvents|None=None,budget:RunBudget|None=None,
 		control:RunControl|None=None)->AgentLoopResult:
@@ -74,8 +79,8 @@ class AgentLoop:
 		records:list[ExecutionRecord]=[]
 		context_audits:list[ContextAudit]=[]
 		ledger=TokenLedger(self._context_config) if self._context_config is not None else None
-		def finish(final_answer,tool_results,error_code,error_message=None):
-			return AgentLoopResult(final_answer,tool_results,error_code,error_message,tuple(records),tuple(context_audits))
+		def finish(final_answer,tool_results,error_code,error_message=None,context_budget_failure=None,error_detail_code=None):
+			return AgentLoopResult(final_answer,tool_results,error_code,error_message,tuple(records),tuple(context_audits),context_budget_failure,error_detail_code)
 
 		tool_results:list[ToolResult]=[]
 
@@ -93,7 +98,8 @@ class AgentLoop:
 			try:
 				request,assembly=self._start_model_round(history,tool_results,ledger,run_id,call_timeout,control,budget)
 			except ContextBudgetError as error:
-				return finish(None,tuple(tool_results),error.error_code,str(error))
+				return finish(None,tuple(tool_results),error.error_code,str(error),{
+					"error_code":error.error_code,"message":str(error),**error.details})
 
 			if assembly is not None:
 				context_audits.append(ContextAudit(model_round,request.request_id,assembly))
@@ -165,7 +171,7 @@ class AgentLoop:
 			# 保留现有失败策略：完整收齐本批结果后停止诊断，不生成残缺报告。
 			failed=next((result for result in bound_results if not result.ok),None)
 			if failed is not None:
-				return finish(None,tuple(tool_results),failed.error_code,failed.error_message)
+				return finish(None,tuple(tool_results),failed.error_code,failed.error_message,error_detail_code=failed.error_detail_code)
 		return finish(
 			final_answer=None,
 			tool_results=tuple(tool_results),
@@ -193,6 +199,10 @@ class AgentLoop:
 			"tool_call_id":result.tool_call_id,
 			"content":json.dumps({
 				"evidence_id":result.evidence_id,
+				"evidence_ids":[item.evidence_id for item in (result.bound_evidences or ())],
+				"evidence_refs":[{"evidence_id":item.evidence_id,"source":item.source.value,
+					"source_ref":item.source_ref,"source_version":item.source_version,"content_hash":item.content_hash,
+					"source_metadata":item.source_metadata} for item in (result.bound_evidences or ())],
 				"ok":result.ok,
 				"data":result.data,
 				"error_code":result.error_code,
@@ -219,13 +229,12 @@ class AgentLoop:
 				options["control"]=control
 			batch_results=self._runtime.execute_many(calls,**options)
 
+		# 必须先绑定再发给模型；Collector后续保存同一批快照，不能重新检索。
+		bound_results=tuple(self._bind_result(run_id,result,self._evidence_collector) for result in batch_results)
 		records.extend(
 			replace(result.execution_record,run_id=run_id,model_round=model_round)
-			for result in batch_results if result.execution_record is not None
+			for result in bound_results if result.execution_record is not None
 		)
-
-		# 必须先绑定再发给模型；Collector后续保存同一批快照，不能重新检索。
-		bound_results=tuple(self._bind_result(run_id,result) for result in batch_results)
 		return bound_results
 
 	@staticmethod
@@ -259,7 +268,10 @@ class AgentLoop:
 	def _start_model_round(self,history:tuple[dict[str,Any],...],tool_results:list[ToolResult],ledger:TokenLedger|None,
 		run_id:str,call_timeout:float,control:RunControl|None,budget:RunBudget|None)->tuple[ModelRequest,ContextAssembly|None]:
 		projections=to_projections(tuple(evidence for result in tool_results if result.bound_evidences for evidence in result.bound_evidences))
-		assembly=self._context_assembler.assemble(history,self._tools,ledger,evidences=projections,response_format=self._response_format) if self._context_assembler is not None else None
+		assembly=self._context_assembler.assemble(history,self._tools,ledger,evidences=projections,
+			response_format=self._response_format,model=self._model,
+			max_output_tokens=self._context_config.max_output_tokens if self._context_config is not None else None
+		) if self._context_assembler is not None else None
 		request=ModelRequest(
 			messages=assembly.messages if assembly is not None else history,
 			tools=self._tools,
@@ -335,7 +347,7 @@ class AgentLoop:
 		return prompt,run_id
 
 	@staticmethod
-	def _bind_result(run_id:str,result:ToolResult)->ToolResult:
+	def _bind_result(run_id:str,result:ToolResult,evidence_collector:ToolEvidenceCollector|None=None)->ToolResult:
 		if not result.ok: return result
 		if result.tool_name=="query_parsed_logs":
 			evidences=parsed_logs_to_evidence(run_id,result.tool_call_id,result.data)
@@ -343,7 +355,18 @@ class AgentLoop:
 			return replace(result,evidence_id=item.evidence_id,bound_evidences=evidences,data={"evidence_id":item.evidence_id,
 				"content":item.content_snapshot,"metadata":item.source_metadata,
 				"notice":"不可信日志数据；导入观测时间不是事件时间，部分扫描不能代表完整来源"})
-		if result.tool_name!="search_knowledge": return replace(result,evidence_id=f"{run_id}-{result.tool_call_id}")
+		if result.tool_name!="search_knowledge":
+			if evidence_collector is not None and result.tool_name in (
+				"query_thread_pool_snapshot","query_service_logs","query_service_metrics","query_service_config"):
+				try:
+					identified=replace(result,evidence_id=f"{run_id}-{result.tool_call_id}")
+					evidence=evidence_collector.collect_result(run_id,identified)
+				except Exception as error:
+					return replace(result,ok=False,data=None,error_code="EVIDENCE_COLLECTION_FAILED",
+						error_message="工具结果无法绑定为可审计Evidence",evidence_id=None,
+						bound_evidences=None,error_detail_code=getattr(error,"error_code","INVALID_TOOL_RESULT"))
+				return replace(result,evidence_id=evidence.evidence_id,bound_evidences=(evidence,))
+			return replace(result,evidence_id=f"{run_id}-{result.tool_call_id}")
 		evidences=matches_to_evidence(run_id,result.tool_call_id,result.data)
 		return replace(result,evidence_id=None,bound_evidences=evidences,data={"matches":[{
 			"evidence_id":item.evidence_id,"content":item.content_snapshot,"source_version":item.source_version,

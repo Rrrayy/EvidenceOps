@@ -16,6 +16,7 @@ from evidenceops.application.model_protocol import (
 	ToolCall,
 	ToolCallBatch,
 )
+from evidenceops.application.model_request_payload import build_model_request_payload
 
 
 class OpenAICompatibleProvider:
@@ -52,12 +53,7 @@ class OpenAICompatibleProvider:
 			"X-Run-ID":request.run_id,
 		}
 
-		body={"model":request.model,"messages":list(request.messages),"tools":list(request.tools),}
-		if request.max_output_tokens is not None:
-			body["max_tokens"]=request.max_output_tokens
-
-		if request.response_format=="json_object":
-			body["response_format"]={"type":"json_object"}
+		body=build_model_request_payload(request)
 
 		try:
 			if request.control is not None:

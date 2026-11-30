@@ -6,6 +6,8 @@ from evidenceops.application.context_assembler import ContextAssembler
 from evidenceops.application.model_protocol import ModelRequest
 from evidenceops.application.token_budget import ContextBudgetError,ContextConfig,HeuristicTokenEstimator,TokenLedger
 from evidenceops.infrastructure.providers.openai_compatible_provider import OpenAICompatibleProvider
+from evidenceops.application.agent_diagnosis_factory import build_agent_diagnosis_assembly
+from evidenceops.application.model_request_payload import build_model_request_payload,fingerprint_payload
 from dataclasses import replace
 from datetime import datetime,timezone
 from hashlib import sha256
@@ -36,6 +38,16 @@ def test_assembler_reserves_and_deduplicates():
 	assert ledger.used_tokens==result.reservation.reserved_tokens
 
 
+def test_context_audit_fingerprint_matches_provider_payload():
+	config=ContextConfig(context_window_tokens=1000,max_output_tokens=100,safety_margin_tokens=10,max_run_tokens=1000)
+	tools=({"type":"function","function":{"name":"query_logs","parameters":{"type":"object"}}},)
+	assembly=ContextAssembler(config).assemble(({"role":"user","content":"故障"},),tools,TokenLedger(config),
+		response_format="json_object",model="test-model")
+	request=ModelRequest(assembly.messages,tools,"test-model",5,"request-fingerprint","run-fingerprint",
+		response_format="json_object",max_output_tokens=config.max_output_tokens)
+	assert assembly.reservation.payload_hash==fingerprint_payload(build_model_request_payload(request))
+
+
 def test_assembler_fails_before_provider_when_context_is_full():
 	config=ContextConfig(context_window_tokens=30,max_output_tokens=10,safety_margin_tokens=5,max_run_tokens=100)
 	with pytest.raises(ContextBudgetError) as error:
@@ -50,6 +62,22 @@ def test_incomplete_usage_keeps_full_reservation_conservative():
 	ledger.settle(reservation,70,"partial")
 	assert ledger.settled_tokens==reservation.reserved_tokens
 	assert ledger.unknown_calls==1
+
+
+def test_run_budget_failure_preserves_plan_and_skips_provider():
+	calls=[]
+	provider=MockProvider((lambda request: calls.append(request) or FinalAnswer("unused"),))
+	assembly=build_agent_diagnosis_assembly(provider,"mock",(),"order-service",
+		context_config=ContextConfig(context_window_tokens=1000,max_output_tokens=20,safety_margin_tokens=10,max_run_tokens=60))
+	try:
+		result=assembly.diagnosis_service.execute("request-budget","检查上下文预算")
+		assert result.run.error_code=="RUN_TOKEN_BUDGET_EXCEEDED"
+		failure=result.error_detail["context_budget_failure"]
+		assert failure["run_input_limit"]==40
+		assert failure["fixed_input_estimate"]>failure["run_input_limit"]
+		assert calls==[]
+	finally:
+		assembly.close()
 
 
 def test_provider_sends_max_tokens_and_marks_invalid_usage():
@@ -78,15 +106,14 @@ def test_evidence_projection_dedup():
 	projections=to_projections((first,second))
 	# 转换阶段保留别名，避免去重后丢失审计所需的信息。
 	assert len(projections)==2
-	assert projections[0].identity==first.content_hash
-	assert projections[0].role=="optional"
+	assert projections[0].identity==f"knowledge|unknown|{first.content_hash}"
+	assert projections[0].role=="knowledge_reference"
 	config=ContextConfig()
 	result=ContextAssembler(config).assemble(({"role":"user","content":"诊断"},),(),TokenLedger(config),projections)
-	assert result.visible_evidence_ids==("evidence-first",)
+	assert result.visible_evidence_ids==("evidence-first","evidence-second")
 	assert result.deduplication_map=={"evidence-second":"evidence-first"}
-	assert result.omissions==({"evidence_id":"evidence-second","reason":"duplicate","canonical_id":"evidence-first"},)
 	assert len(result.messages)==2
-	assert json.loads(result.messages[-1]["content"])["evidence_id"]=="evidence-first"
+	assert json.loads(result.messages[-1]["content"])["evidence_ids"]==["evidence-first","evidence-second"]
 
 
 def test_evidence_reaches_messages():
@@ -136,11 +163,18 @@ def test_agent_loop_passes_bound_evidence_to_context_assembler(monkeypatch):
 		return assembly
 	monkeypatch.setattr(ContextAssembler,"assemble",capture)
 	def final(request):
-		assert [message["role"] for message in request.messages]==["user","assistant","tool"]
-		assert request.messages[-1]["tool_call_id"]=="knowledge-one"
-		fragments=json.loads(request.messages[-1]["content"])["data"]["matches"]
-		assert len(fragments)==len(found)
-		assert [fragment["content"] for fragment in fragments]==[match.chunk.content for match in found]
+		tool_message=next(message for message in request.messages if message["role"]=="tool")
+		assert tool_message["tool_call_id"]=="knowledge-one"
+		tool_payload=json.loads(tool_message["content"])
+		assert len(tool_payload["evidence_refs"])==len(found)
+		payloads=[]
+		for message in request.messages:
+			if message["role"]!="user": continue
+			try: payload=json.loads(message["content"])
+			except (ValueError,TypeError): continue
+			if isinstance(payload,dict) and payload.get("source_type")=="knowledge": payloads.append(payload)
+		assert len(payloads)==len(found)
+		assert [item["content"] for item in payloads]==[match.chunk.content for match in found]
 		return FinalAnswer("参考资料已收到")
 	provider=MockProvider((ToolCall("knowledge-one","search_knowledge",{"query":"线程池 重试"}),final))
 	runtime=ToolRuntime((tool,))
@@ -159,8 +193,25 @@ def test_projection_budget_failure_still_stops_before_provider():
 	config=ContextConfig(context_window_tokens=200,max_output_tokens=10,safety_margin_tokens=5,max_run_tokens=1000)
 	with pytest.raises(ContextBudgetError) as error:
 		ContextAssembler(config).assemble(({"role":"user","content":"诊断"},),(),TokenLedger(config),
-			(EvidenceProjection("large","证据"*500),))
+			(EvidenceProjection("large","证据"*500,source_type="metric",required=True),))
 	assert error.value.error_code=="CONTEXT_BUDGET_EXCEEDED"
+
+
+def test_evidence_from_pruned_tool_history_is_restored_as_projection():
+	content="关键现场证据"
+	history=({"role":"user","content":"诊断"},
+		{"role":"assistant","tool_calls":[{"id":"old-call","type":"function","function":{"name":"query_service_logs","arguments":"{}"}}]},
+		{"role":"tool","tool_call_id":"old-call","content":json.dumps({"evidence_id":"old-evidence","content":content,"padding":"x"*5000})},
+		{"role":"assistant","tool_calls":[{"id":"latest-call","type":"function","function":{"name":"query_service_metrics","arguments":"{}"}}]},
+		{"role":"tool","tool_call_id":"latest-call","content":json.dumps({"ok":True,"data":{"status":"ok"}})})
+	config=ContextConfig(context_window_tokens=1000,max_output_tokens=100,safety_margin_tokens=20,max_run_tokens=2000)
+	projection=EvidenceProjection("old-evidence",content,source_type="log",required=True)
+	result=ContextAssembler(config).assemble(history,(),TokenLedger(config),(projection,))
+	assert "old-call" not in str(result.messages)
+	assert "latest-call" in str(result.messages)
+	assert any(json.loads(message["content"]).get("content")==content for message in result.messages if message["role"]=="user" and message["content"].startswith("{"))
+	assert result.visible_evidence_ids==("old-evidence",)
+	assert any(item.get("reason")=="removed_complete_old_group" for item in result.omissions)
 
 
 def test_duplicate_aliases_already_in_history_remain_visible():

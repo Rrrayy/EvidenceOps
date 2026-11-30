@@ -175,7 +175,12 @@ def knowledge_factory(diagnosis_persistence,connection_store=None):
 			identity=session.scalar(select(KnowledgePublicationRow.document_id))
 		return service.search(identity,query,encoder,top_k=top_k,budget=budget)
 	def answer(request):
-		matches=json.loads(request.messages[-1]["content"])["data"]["matches"]
+		matches=[]
+		for message in request.messages:
+			if message.get("role")!="user": continue
+			try: payload=json.loads(message["content"])
+			except (TypeError,ValueError): continue
+			if isinstance(payload,dict) and payload.get("source_type")=="knowledge": matches.append(payload)
 		return StructuredFinalAnswer({"root_cause":{"text":"演示：知识不能确认本次根因","evidence_ids":[item["evidence_id"] for item in matches]},
 			"recommendations":[{"text":"演示：补查现场观测","evidence_ids":[matches[0]["evidence_id"]]}],"confidence":0.1,"limitations":"确定性替身验收"})
 	tools=(build_knowledge_search_tool(search),) if service else ()

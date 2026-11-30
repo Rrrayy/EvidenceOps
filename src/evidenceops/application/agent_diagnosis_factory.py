@@ -59,6 +59,7 @@ def build_agent_diagnosis_assembly(
 	run_id_factory=None, # 管理服务预先固定 Run 身份。
 )->AgentDiagnosisAssembly:
 	runtime=ToolRuntime(tools,timeout_seconds=tool_timeout_seconds)
+	tool_collector=ToolEvidenceCollector(runtime,service_name)
 
 	gateway=LLMGateway(provider,provider_name)
 
@@ -71,9 +72,9 @@ def build_agent_diagnosis_assembly(
 		max_steps=max_steps,
 		response_format=response_format,
 		context_config=context_config,
+		evidence_collector=tool_collector,
 	)
 
-	tool_collector=ToolEvidenceCollector(runtime,service_name)
 	evidence_collector=AgentEvidenceCollector(loop,tool_collector)
 	report_generator=DraftReportGenerator()
 

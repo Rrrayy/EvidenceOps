@@ -27,6 +27,7 @@ class ToolResult:
 	evidence_id:str|None=None
 	execution_record:ExecutionRecord|None=None
 	bound_evidences:tuple[Evidence,...]|None=None
+	error_detail_code:str|None=None
 
 	def __post_init__(self)->None:
 		if not self.tool_name.strip():

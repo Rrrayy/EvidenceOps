@@ -21,6 +21,7 @@ from evidenceops.application.bm25_knowledge import bm25_ranking
 from evidenceops.application.model_protocol import ModelProviderError,StructuredFinalAnswer,ToolCall,ToolCallBatch
 from evidenceops.application.run_control import RunControl
 from evidenceops.application.tool_runtime import ToolRuntime
+from evidenceops.application.token_budget import ContextConfig
 from evidenceops.connectors.knowledge_search import build_knowledge_search_tool
 from evidenceops.infrastructure.database.diagnosis_persistence import SqlAlchemyDiagnosisPersistence
 from evidenceops.infrastructure.database.knowledge_repository import SqlAlchemyKnowledgeRepository
@@ -38,6 +39,16 @@ def matches():
 	return tuple(replace(match,document_id="rpc-manual",source_ref="samples/knowledge/rpc_timeout.txt",
 		embedding_set_id="embedding-test",config_fingerprint="test-fingerprint")
 		for match in KeywordKnowledgeRetriever().search(corpus(),"线程池 重试",5))
+
+
+def visible_knowledge(request):
+	visible=[]
+	for message in request.messages:
+		if message.get("role")!="user" or not isinstance(message.get("content"),str): continue
+		try: payload=json.loads(message["content"])
+		except (TypeError,ValueError): continue
+		if isinstance(payload,dict) and payload.get("source_type")=="knowledge": visible.append(payload)
+	return visible
 
 
 def test_evaluation_entrypoint_search_and_context(monkeypatch):
@@ -74,7 +85,7 @@ def test_evaluation_detects_wrong_version_snapshot_and_round():
 	from evidenceops.evaluation.core import EvalCase,check_execution
 	found=matches()[:3]
 	def answer(request):
-		items=json.loads(request.messages[-1]["content"])["data"]["matches"]
+		items=visible_knowledge(request)
 		return draft([item["evidence_id"] for item in items])
 	assembly=build_agent_diagnosis_assembly(MockProvider((ToolCall("search","search_knowledge",{"query":"线程池 重试"}),answer)),
 		"mock",(build_knowledge_search_tool(lambda query,**options:found),),"order-service",context_config=ContextConfig())
@@ -156,9 +167,7 @@ def test_model_sees_snapshots_and_ids_before_report_and_history(persistence,outc
 	assert len(found)>=2
 	observed=[]
 	def final(request):
-		payload=json.loads(request.messages[-1]["content"])
-		assert payload["evidence_id"] is None
-		fragments=payload["data"]["matches"]
+		fragments=visible_knowledge(request)
 		assert len(fragments)==len(found)
 		for fragment,match in zip(fragments,found):
 			assert fragment["content"]==match.chunk.content
@@ -170,7 +179,7 @@ def test_model_sees_snapshots_and_ids_before_report_and_history(persistence,outc
 		return draft(["forged-id"] if outcome=="forged" else [item["evidence_id"] for item in fragments])
 	tool=build_knowledge_search_tool(lambda query,**options:found)
 	assembly=build_agent_diagnosis_assembly(MockProvider((ToolCall("knowledge-1","search_knowledge",{"query":"线程池 重试"}),final)),
-		"mock",(tool,),"order-service",diagnosis_persistence=persistence)
+		"mock",(tool,),"order-service",diagnosis_persistence=persistence,context_config=ContextConfig())
 	try:
 		result=assembly.diagnosis_service.execute("request-test","查询排障参考资料")
 		response=to_response(result)
@@ -213,14 +222,15 @@ def test_knowledge_reference_without_incident_observations_is_insufficient(persi
 	def insufficient(request):
 		message=next(item for item in request.messages if item["role"]=="tool")
 		payload=json.loads(message["content"])
-		assert payload["data"]["matches"]
-		seen.extend(payload["data"]["matches"])
+		assert payload["evidence_refs"]
+		seen.extend(visible_knowledge(request))
 		return StructuredFinalAnswer({"outcome":"insufficient_evidence",
 			"reason":"排障手册只能提供核验方法，当前没有服务运行时信息确认根因。",
 			"missing_information":["服务实际使用的sys.executable","同一解释器下python -m pip show pandas的结果"]})
 	tool=build_knowledge_search_tool(lambda query,**options:found)
 	provider=MockProvider((ToolCall("root-cause-reference","search_knowledge",{"query":"ModuleNotFoundError pandas 根因"}),insufficient))
-	assembly=build_agent_diagnosis_assembly(provider,"mock",(tool,),"order-service",diagnosis_persistence=persistence)
+	assembly=build_agent_diagnosis_assembly(provider,"mock",(tool,),"order-service",diagnosis_persistence=persistence,
+		context_config=ContextConfig())
 	try:
 		result=assembly.diagnosis_service.execute("request-root-cause-reference","ModuleNotFoundError pandas，终端pip安装过，这次根因是什么")
 		history=history_response(load_diagnosis_history(persistence,result.run.run_id))
@@ -360,11 +370,11 @@ def test_sse_terminal_and_history_have_same_knowledge_snapshots(persistence,meth
 		lexical=bm25_ranking(found,"RPC 线程池 重试",5)
 		found=lexical if method=="bm25" else fuse_rankings(found,lexical,5,keyword_name="bm25")
 	def final(request):
-		fragments=json.loads(request.messages[-1]["content"])["data"]["matches"]
+		fragments=visible_knowledge(request)
 		return draft([item["evidence_id"] for item in fragments])
 	tool=build_knowledge_search_tool(lambda query,**options:found)
 	assembly=build_agent_diagnosis_assembly(MockProvider((ToolCall("knowledge-sse","search_knowledge",{"query":"RPC"}),final)),
-		"mock",(tool,),"order-service",diagnosis_persistence=persistence)
+		"mock",(tool,),"order-service",diagnosis_persistence=persistence,context_config=ContextConfig())
 	with TestClient(create_app(assembly)) as client:
 		assert client.get("/api/v1/agent/capabilities").json()["knowledge_search"] is True
 		response=client.post("/api/v1/agent/diagnosis/stream",json={"description":"查询RPC排障手册"})

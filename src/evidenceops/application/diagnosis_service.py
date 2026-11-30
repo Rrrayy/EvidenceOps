@@ -247,7 +247,8 @@ class DiagnosisService:
 			records=error.execution_records
 			context_audits=error.context_audits
 			evidences=self._failure_evidences(run,error.evidences)
-			return stop(error.error_code,{**error.details,"code":error.error_code,"message":error.error_message})
+			detail_code=error.details.get("code",error.error_code)
+			return stop(error.error_code,{**error.details,"code":detail_code,"message":error.error_message})
 
 		except ToolCollectionError as error:
 			records=getattr(error,"execution_records",records)
