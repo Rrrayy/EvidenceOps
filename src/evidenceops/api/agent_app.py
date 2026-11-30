@@ -23,7 +23,7 @@ def configured_context_config()->ContextConfig:
 		context_window_tokens=int(os.getenv("EVIDENCEOPS_CONTEXT_WINDOW_TOKENS","32768")),
 		max_output_tokens=int(os.getenv("EVIDENCEOPS_MAX_OUTPUT_TOKENS","2048")),
 		safety_margin_tokens=int(os.getenv("EVIDENCEOPS_CONTEXT_SAFETY_MARGIN_TOKENS","256")),
-		max_run_tokens=int(os.getenv("EVIDENCEOPS_MAX_RUN_TOKENS","16384")),
+		max_run_tokens=int(os.getenv("EVIDENCEOPS_MAX_RUN_TOKENS","32768")),
 		estimator_id=os.getenv("EVIDENCEOPS_TOKEN_ESTIMATOR_ID","heuristic-json-v1"),
 		limits_source=os.getenv("EVIDENCEOPS_CONTEXT_LIMITS_SOURCE","local_conservative"),
 	)

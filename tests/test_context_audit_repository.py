@@ -71,9 +71,12 @@ def test_context_audit_fields_round_trip(audit_store):
 		assert row.estimator_id==HeuristicTokenEstimator.estimator_id
 		assert row.estimated_input_tokens==assembly.estimated_input_tokens
 		assert row.reserved_output_tokens==assembly.reservation.max_output_tokens
-		assert row.visible_evidence_ids==["first"]
+		assert row.visible_evidence_ids==["first","second"]
 		assert row.deduplication_map=={"second":"first"}
-		assert row.omissions==[{"evidence_id":"second","reason":"duplicate","canonical_id":"first"}]
+		assert row.omissions==[]
+		assert row.budget_plan["input_budget"]>=row.estimated_input_tokens
+		assert row.evidence_selection[0]["evidence_id"]=="first"
+		assert row.evidence_selection[0]["selected"] is True
 
 
 def test_context_audit_duplicate_is_idempotent(audit_store):
@@ -144,8 +147,14 @@ def test_diagnosis_persists_each_round_on_success_and_failure(audit_store,monkey
 		if outcome=="cancelled": request.control.request_cancel()
 		if outcome=="insufficient":
 			return StructuredFinalAnswer({"outcome":"insufficient_evidence","reason":"只有参考资料","missing_information":["运行时日志"]})
-		fragments=json.loads(request.messages[-1]["content"])["data"]["matches"]
-		ids=["forged"] if outcome=="forged" else [fragment["evidence_id"] for fragment in fragments]
+		visible=[]
+		for message in request.messages:
+			if message["role"]!="user": continue
+			try: payload=json.loads(message["content"])
+			except (ValueError,TypeError): continue
+			if isinstance(payload,dict) and payload.get("source_type")=="knowledge": visible.append(payload)
+		ids=["forged"] if outcome=="forged" else [payload["evidence_id"] for payload in visible]
+		assert len(visible)==len(found)
 		return StructuredFinalAnswer({"root_cause":{"text":"需核对运行时证据","evidence_ids":ids},
 			"recommendations":[{"text":"补查日志","evidence_ids":ids}],"confidence":0.2,"limitations":"知识仅供参考"})
 	assembly=build_agent_diagnosis_assembly(MockProvider((ToolCall("knowledge","search_knowledge",{"query":"线程池 重试"}),final)),
@@ -188,7 +197,13 @@ def test_audit_failure_rolls_back_terminal_archive(audit_store,monkeypatch,faile
 	tool=build_knowledge_search_tool(lambda query,**options:found)
 	def final(request):
 		if failed_run: raise ModelProviderError("MODEL_PROTOCOL_ERROR","模拟模型失败")
-		ids=[item["evidence_id"] for item in json.loads(request.messages[-1]["content"])["data"]["matches"]]
+		visible=[]
+		for message in request.messages:
+			if message.get("role")!="user": continue
+			try: payload=json.loads(message["content"])
+			except (TypeError,ValueError): continue
+			if isinstance(payload,dict) and payload.get("source_type")=="knowledge": visible.append(payload)
+		ids=[item["evidence_id"] for item in visible]
 		return StructuredFinalAnswer({"root_cause":{"text":"待验证","evidence_ids":ids},
 			"recommendations":[{"text":"补查日志","evidence_ids":ids}],"confidence":0.2,"limitations":"仅有手册"})
 	assembly=build_agent_diagnosis_assembly(MockProvider((ToolCall("knowledge","search_knowledge",{"query":"线程池 重试"}),final)),"mock",(tool,),"order-service",

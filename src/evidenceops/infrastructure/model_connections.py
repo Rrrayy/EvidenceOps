@@ -108,7 +108,7 @@ class ConnectionStore:
 				if field in data: item[field]=data[field]
 			from evidenceops.application.token_budget import ContextConfig
 			try:
-				context=ContextConfig(context_window_tokens=item.get("context_window_tokens",32768),max_output_tokens=item.get("max_output_tokens",2048),safety_margin_tokens=item.get("safety_margin_tokens",256),max_run_tokens=item.get("max_run_tokens",16384),limits_source=item.get("limits_source","legacy_compatibility"),limits_verified_at=item.get("limits_verified_at"))
+				context=ContextConfig(context_window_tokens=item.get("context_window_tokens",32768),max_output_tokens=item.get("max_output_tokens",2048),safety_margin_tokens=item.get("safety_margin_tokens",256),max_run_tokens=item.get("max_run_tokens",32768),limits_source=item.get("limits_source","legacy_compatibility"),limits_verified_at=item.get("limits_verified_at"))
 			except (TypeError,ValueError) as error: raise ConnectionError(str(error)) from error
 			item.update(context.to_dict())
 			if not identity or data.get("endpoint"): item["endpoint"]=validate_endpoint(data.get("endpoint",""))

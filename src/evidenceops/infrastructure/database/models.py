@@ -213,3 +213,5 @@ class ModelContextAuditRow(Base):
 	visible_evidence_ids:Mapped[list]=mapped_column(JSON().with_variant(JSONB(),"postgresql"),nullable=False)
 	deduplication_map:Mapped[dict]=mapped_column(JSON().with_variant(JSONB(),"postgresql"),nullable=False)
 	omissions:Mapped[list]=mapped_column(JSON().with_variant(JSONB(),"postgresql"),nullable=False)
+	budget_plan:Mapped[dict]=mapped_column(JSON().with_variant(JSONB(),"postgresql"),nullable=False,default=dict,server_default="{}")
+	evidence_selection:Mapped[list]=mapped_column(JSON().with_variant(JSONB(),"postgresql"),nullable=False,default=list,server_default="[]")

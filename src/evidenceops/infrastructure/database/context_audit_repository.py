@@ -24,5 +24,6 @@ class ContextAuditRepository:
 			reserved_output_tokens=assembly.reservation.max_output_tokens,
 			visible_evidence_ids=list(assembly.visible_evidence_ids),
 			deduplication_map=assembly.deduplication_map,omissions=list(assembly.omissions),
+			budget_plan=assembly.budget_plan or {},evidence_selection=list(assembly.evidence_selection),
 		).on_conflict_do_nothing(index_elements=["run_id","model_request_id"])
 		self._session.execute(statement)
