@@ -391,8 +391,21 @@ def evaluation_metrics(case:EvalCase,execution:DiagnosisExecution,observed_calls
 	references=[identity for claim in claims for identity in claim.evidence_ids]
 	valid_ids={item.evidence_id for item in execution.evidences if item.run_id==execution.run.run_id}
 	models=[item for item in execution.execution_records if item.kind=="model"]
-	errors=[abs(item.estimated_input_tokens-item.reported_input_tokens)/item.reported_input_tokens for item in models
-		if type(item.estimated_input_tokens) is int and type(item.reported_input_tokens) is int and item.reported_input_tokens>0 and item.usage_status=="complete"]
+	audits_by_request={audit.model_request_id:audit for audit in execution.context_audits}
+	token_estimates=[]
+	for item in models:
+		if (type(item.estimated_input_tokens) is not int or type(item.reported_input_tokens) is not int
+			or item.reported_input_tokens<=0 or item.usage_status!="complete"):
+			continue
+		audit=audits_by_request.get(item.model_request_id)
+		absolute_error=abs(item.estimated_input_tokens-item.reported_input_tokens)
+		token_estimates.append({"model_request_id":item.model_request_id,
+			"estimator_id":audit.assembly.estimator_id if audit is not None else None,
+			"estimated_input_tokens":item.estimated_input_tokens,"reported_input_tokens":item.reported_input_tokens,
+			"absolute_error":absolute_error,"relative_error":absolute_error/item.reported_input_tokens,
+			"underestimated":item.estimated_input_tokens<item.reported_input_tokens})
+	errors=[item["relative_error"] for item in token_estimates]
+	absolute_errors=[item["absolute_error"] for item in token_estimates]
 	return {"tool_matched":matched,"tool_expected":len(case.tool_calls),"tool_actual":len(actual),
 		"tool_precision":precision,"tool_recall":recall,"tool_f1":f1,
 		"extra_calls":max(0,len(actual)-matched),"missing_calls":max(0,len(case.tool_calls)-matched),
@@ -404,7 +417,7 @@ def evaluation_metrics(case:EvalCase,execution:DiagnosisExecution,observed_calls
 		"context_recall":len(required&visible_chunks)/len(required) if required and successful_searches and visible is not None else None,
 		"reference_count":len(references),"valid_reference_count":sum(identity in valid_ids for identity in references),
 		"visible_reference_count":sum(identity in visible for identity in references) if visible is not None else None,
-		"token_relative_errors":errors}
+		"token_estimates":token_estimates,"token_absolute_errors":absolute_errors,"token_relative_errors":errors}
 
 
 def aggregate_metrics(results:list[dict])->dict:
@@ -412,12 +425,17 @@ def aggregate_metrics(results:list[dict])->dict:
 	def average(name):
 		values=[item[name] for item in metrics if item.get(name) is not None]
 		return sum(values)/len(values) if values else None
-	durations=sorted(item["wall_duration_ms"] for item in results)
-	def percentile(fraction):
-		return durations[max(0,ceil(fraction*len(durations))-1)] if durations else None
+	durations=[item["wall_duration_ms"] for item in results]
+	def percentile(values,fraction):
+		ordered=sorted(values)
+		return ordered[max(0,ceil(fraction*len(ordered))-1)] if ordered else None
 	references=sum(item["reference_count"] for item in metrics)
 	visible=[item for item in metrics if item["visible_reference_count"] is not None]
-	errors=[value for item in metrics for value in item["token_relative_errors"]]
+	token_estimates=[entry for item in metrics for entry in item.get("token_estimates",())]
+	relative_errors=[entry["relative_error"] for entry in token_estimates]
+	absolute_errors=[entry["absolute_error"] for entry in token_estimates]
+	underestimates=sum(entry["underestimated"] for entry in token_estimates)
+	estimator_ids=sorted({entry["estimator_id"] for entry in token_estimates if entry.get("estimator_id")})
 	return {"cases_with_metrics":len(metrics),"mean_tool_precision":average("tool_precision"),
 		"mean_tool_recall":average("tool_recall"),"mean_tool_f1":average("tool_f1"),
 		"retrieval_status_counts":{status:sum(item.get("retrieval_status")==status for item in metrics)
@@ -432,8 +450,15 @@ def aggregate_metrics(results:list[dict])->dict:
 		"required_chunk_recall":average("required_chunk_recall"),"relevant_chunk_recall":average("relevant_chunk_recall"),"context_recall":average("context_recall"),
 		"valid_reference_rate":sum(item["valid_reference_count"] for item in metrics)/references if references else None,
 		"visible_reference_rate":sum(item["visible_reference_count"] for item in visible)/sum(item["reference_count"] for item in visible) if sum(item["reference_count"] for item in visible) else None,
-		"mean_token_relative_error":sum(errors)/len(errors) if errors else None,
-		"latency_ms_p50":percentile(.5),"latency_ms_p95":percentile(.95),"latency_ms_p99":percentile(.99)}
+		"token_estimator_ids":estimator_ids,"token_estimate_sample_count":len(token_estimates),
+		"mean_token_absolute_error":sum(absolute_errors)/len(absolute_errors) if absolute_errors else None,
+		"p95_token_absolute_error":percentile(absolute_errors,.95),
+		"mean_token_relative_error":sum(relative_errors)/len(relative_errors) if relative_errors else None,
+		"p95_token_relative_error":percentile(relative_errors,.95),
+		"token_underestimation_count":underestimates,
+		"token_underestimation_rate":underestimates/len(token_estimates) if token_estimates else None,
+		"latency_ms_p50":percentile(durations,.5),"latency_ms_p95":percentile(durations,.95),
+		"latency_ms_p99":percentile(durations,.99)}
 
 
 def attach_retrieval_comparison(report:dict,comparison:dict)->None:

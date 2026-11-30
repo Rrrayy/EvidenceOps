@@ -100,6 +100,11 @@ def mock_answer(request:ModelRequest)->StructuredFinalAnswer:
 	for message in request.messages:
 		if message.get("role")=="tool":
 			observation=json.loads(message["content"])
+			if observation.get("ok") and observation.get("evidence_refs"):
+				refs=observation["evidence_refs"]
+				ids.extend(item["evidence_id"] for item in refs if item.get("evidence_id"))
+				if any(item.get("source")=="knowledge" for item in refs):
+					facts.append("知识资料仅供排查参考，不能证明现场根因")
 			if observation.get("ok") and observation.get("evidence_id") is None and "matches" in (observation.get("data") or {}):
 				matches=observation.get("data",{}).get("matches",[])
 				ids.extend(item["evidence_id"] for item in matches if item.get("evidence_id"))
@@ -123,6 +128,7 @@ def mock_answer(request:ModelRequest)->StructuredFinalAnswer:
 					record=data["config"]["record"]
 					facts.append(f"{data['at_time']}生效版本{record['config_version']}，"
 						f"RPC超时{record['rpc_timeout_ms']}毫秒，允许额外重试{record['max_retries']}次；不证明实际重试")
+	ids=list(dict.fromkeys(ids))
 	return StructuredFinalAnswer({
 		"root_cause":{"text":"；".join(facts)+"。以上为工具观测，不能确定因果或唯一根因。","evidence_ids":ids},
 		"recommendations":[{"text":"补查下游耗时、调用链和实际重试记录","evidence_ids":ids}],

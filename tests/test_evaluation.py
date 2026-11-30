@@ -4,7 +4,7 @@ from dataclasses import replace
 
 from evidenceops.domain.diagnosis_report import DiagnosisClaim
 from evidenceops.evaluation.__main__ import PROJECT_ROOT,case_service,verify_fixtures
-from evidenceops.evaluation.core import calculate_cost,check_execution,evaluation_metrics,load_cases,match_calls,match_dependencies,run_suite,summarize_usage
+from evidenceops.evaluation.core import aggregate_metrics,calculate_cost,check_execution,evaluation_metrics,load_cases,match_calls,match_dependencies,run_suite,summarize_usage
 
 
 class EvaluationTests(unittest.TestCase):
@@ -180,6 +180,24 @@ class EvaluationTests(unittest.TestCase):
 		self.assertEqual(usage["estimated_input_tokens"],32)
 		self.assertEqual(usage["unknown_calls"],1)
 		self.assertIsNone(summarize_usage((missing,))["reported_total_tokens"])
+
+	def test_context_estimator_calibration_reports_error_and_underestimation(self):
+		metrics={"tool_precision":None,"tool_recall":None,"tool_f1":None,"extra_calls":0,
+			"duplicate_call_ids":0,"dependency_order_valid":None,"tool_matched":0,"tool_expected":0,
+			"reference_count":0,"valid_reference_count":0,"visible_reference_count":None,
+			"retrieval_status":"not_attempted","required_chunk_recall":None,"relevant_chunk_recall":None,
+			"context_recall":None,"token_estimates":[
+				{"estimator_id":"heuristic-json-v1","absolute_error":12,"relative_error":0.2,"underestimated":True},
+				{"estimator_id":"heuristic-json-v1","absolute_error":4,"relative_error":0.1,"underestimated":False}],
+			"token_absolute_errors":[12,4],"token_relative_errors":[0.2,0.1]}
+		report=aggregate_metrics([{"metrics":metrics,"wall_duration_ms":50}])
+		self.assertEqual(report["token_estimator_ids"],["heuristic-json-v1"])
+		self.assertEqual(report["token_estimate_sample_count"],2)
+		self.assertEqual(report["mean_token_absolute_error"],8)
+		self.assertEqual(report["p95_token_absolute_error"],12)
+		self.assertAlmostEqual(report["mean_token_relative_error"],0.15)
+		self.assertEqual(report["p95_token_relative_error"],0.2)
+		self.assertEqual(report["token_underestimation_rate"],0.5)
 
 	def test_cost_uses_configured_price_and_complete_reported_usage(self):
 		model=next(item for item in self.execution.execution_records if item.kind=="model")
