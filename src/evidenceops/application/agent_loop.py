@@ -287,6 +287,14 @@ class AgentLoop:
 		)
 		return request,assembly
 
+	def _model_started(self,request:ModelRequest,model_round:int,events:RunEvents|None):
+		started_at=datetime.now(timezone.utc)
+		started_clock=perf_counter()
+		if events is not None:
+			events.emit("model_started",model_round=model_round,model_request_id=request.request_id,model=self._model,
+				timeout_seconds=request.timeout_seconds)
+		return started_at,started_clock
+
 	def _build_history(self,prompt:str)->tuple[dict[str,Any],...]:
 		if self._response_format=="json_object":
 			history=(

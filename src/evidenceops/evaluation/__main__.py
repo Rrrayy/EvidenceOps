@@ -148,7 +148,7 @@ def verify_fixtures(case:EvalCase)->None:
 
 
 @contextmanager
-def case_service(case:EvalCase,mode:str):
+def case_service(case:EvalCase,mode:str,execution_engine:str="agent_loop"):
 	verify_fixtures(case)
 	tools=(build_local_log_tool(),build_local_metric_tool(),build_local_config_tool())
 	engine=None
@@ -185,6 +185,7 @@ def case_service(case:EvalCase,mode:str):
 	assembly=None
 	try:
 		assembly=build_agent_diagnosis_assembly(provider,mode,tools,"order-service",model=model,model_timeout_seconds=60,max_steps=5,
+			execution_engine=execution_engine,
 			model_config={"model_id":model},context_config=ContextConfig() if any(call["tool_name"]=="search_knowledge" for call in case.tool_calls) or case.required_chunk_ids else None)
 		execute_tool=assembly.runtime.execute
 		def observe_tool(tool_name,arguments,tool_call_id=None,**options):
@@ -266,6 +267,7 @@ def main(argv:list[str]|None=None)->int:
 	parser=argparse.ArgumentParser(description="离线诊断评测：规则检查不代表语义准确率")
 	# 默认 Mock，真实模式由用户显式选择，避免无意产生模型 API 费用。
 	parser.add_argument("--mode",choices=("mock","real"),default="mock")
+	parser.add_argument("--execution-engine",choices=("agent_loop","langgraph"),default="agent_loop")
 	parser.add_argument("--cases",type=Path,default=PROJECT_ROOT/"samples"/"evaluation"/"cases.json")
 	parser.add_argument("--output",type=Path,help="直接以UTF-8保存结果，避免PowerShell管道编码转换")
 	parser.add_argument("--pricing",type=Path,help="模型价格JSON文件，含model、currency、version和每百万输入/输出Token单价")
@@ -281,7 +283,8 @@ def main(argv:list[str]|None=None)->int:
 	missing_references=[case.case_id for case in cases if case.case_id not in references]
 	if missing_references: parser.error("缺少人工参考标准："+",".join(missing_references))
 	pricing=json.loads(args.pricing.read_text(encoding="utf-8")) if args.pricing else None
-	report=run_suite(cases,lambda case:case_service(case,args.mode),args.mode,pricing,references)
+	report=run_suite(cases,lambda case:case_service(case,args.mode,args.execution_engine),args.mode,pricing,references)
+	report["execution_engine"]=args.execution_engine
 	try:
 		prompt_source=inspect.getsource(__import__("evidenceops.application.agent_loop",fromlist=["AgentLoop"]).AgentLoop._build_history)
 		prompt_fingerprint=sha256(prompt_source.encode("utf-8")).hexdigest()

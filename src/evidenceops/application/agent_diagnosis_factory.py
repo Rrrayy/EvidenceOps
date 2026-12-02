@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 from evidenceops.application.agent_evidence_collector import AgentEvidenceCollector
 from evidenceops.application.agent_loop import AgentLoop
+from evidenceops.application.langgraph_agent import LangGraphAgentLoop
 from evidenceops.application.diagnosis_report_builder import DraftReportGenerator
 from evidenceops.application.diagnosis_service import DiagnosisService
 from evidenceops.application.diagnosis_persistence import DiagnosisPersistence
@@ -26,6 +27,7 @@ class AgentDiagnosisAssembly:
 	model_timeout_seconds:float=10 # 保留执行参数。
 	max_steps:int=3 # 冻结执行步数。
 	run_timeout_seconds:float|None=None # 保留运行预算。
+	execution_engine:str="agent_loop"
 
 	def close(self)->None:
 		# 上层资源关闭失败也必须释放数据库会话锁，不能阻止下一实例启动。
@@ -57,35 +59,32 @@ def build_agent_diagnosis_assembly(
 	model_config:dict|None=None, # 本次冻结且无密钥的配置快照。
 	context_config:ContextConfig|None=None,
 	run_id_factory=None, # 管理服务预先固定 Run 身份。
+	execution_engine:str="agent_loop",
 )->AgentDiagnosisAssembly:
+	if execution_engine not in ("agent_loop","langgraph"):
+		raise ValueError("execution_engine必须是agent_loop或langgraph")
 	runtime=ToolRuntime(tools,timeout_seconds=tool_timeout_seconds)
-	tool_collector=ToolEvidenceCollector(runtime,service_name)
-
-	gateway=LLMGateway(provider,provider_name)
-
-	loop=AgentLoop(
-		gateway,
-		runtime,
-		tools=tools,
-		model=model,
-		timeout_seconds=model_timeout_seconds,
-		max_steps=max_steps,
-		response_format=response_format,
-		context_config=context_config,
-		evidence_collector=tool_collector,
-	)
-
-	evidence_collector=AgentEvidenceCollector(loop,tool_collector)
-	report_generator=DraftReportGenerator()
-
-	diagnosis_service=DiagnosisService(evidence_collector,report_generator,diagnosis_persistence=diagnosis_persistence,
-		run_timeout_seconds=run_timeout_seconds,cancellation_enabled=True,model_config=model_config,run_id_factory=run_id_factory)
-
-	return AgentDiagnosisAssembly(
-		evidence_collector=evidence_collector,
-		diagnosis_service=diagnosis_service,
-		runtime=runtime,
-		provider=provider,
-		diagnosis_persistence=diagnosis_persistence,tools=tools,service_name=service_name,model=model,provider_name=provider_name,
-		model_timeout_seconds=model_timeout_seconds,max_steps=max_steps,run_timeout_seconds=run_timeout_seconds,
-	)
+	try:
+		tool_collector=ToolEvidenceCollector(runtime,service_name)
+		gateway=LLMGateway(provider,provider_name)
+		loop=AgentLoop(gateway,runtime,tools=tools,model=model,timeout_seconds=model_timeout_seconds,max_steps=max_steps,
+			response_format=response_format,context_config=context_config,evidence_collector=tool_collector)
+		selected_loop=LangGraphAgentLoop(loop) if execution_engine=="langgraph" else loop
+		evidence_collector=AgentEvidenceCollector(selected_loop,tool_collector)
+		diagnosis_service=DiagnosisService(evidence_collector,DraftReportGenerator(),diagnosis_persistence=diagnosis_persistence,
+			run_timeout_seconds=run_timeout_seconds,cancellation_enabled=True,model_config=model_config,run_id_factory=run_id_factory)
+		return AgentDiagnosisAssembly(evidence_collector=evidence_collector,diagnosis_service=diagnosis_service,runtime=runtime,
+			provider=provider,diagnosis_persistence=diagnosis_persistence,tools=tools,service_name=service_name,model=model,
+			provider_name=provider_name,model_timeout_seconds=model_timeout_seconds,max_steps=max_steps,
+			run_timeout_seconds=run_timeout_seconds,execution_engine=execution_engine)
+	except Exception:
+		try:
+			runtime.close()
+		finally:
+			try:
+				close_provider=getattr(provider,"close",None)
+				if callable(close_provider): close_provider()
+			finally:
+				close_persistence=getattr(diagnosis_persistence,"close",None)
+				if callable(close_persistence): close_persistence()
+		raise
