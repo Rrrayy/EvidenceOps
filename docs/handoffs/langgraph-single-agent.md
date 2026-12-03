@@ -4,25 +4,25 @@
 
 本批增加可选的 LangGraph 执行引擎，用相同的模型 Provider、Prompt、Context Planner、ToolRuntime、Evidence 转换、报告生成、引用校验和 Run 持久化路径，与 AgentLoop 做同题对照。
 
-LangGraph 只负责模型决策、工具执行和条件转移。DiagnosisService 仍创建 Run、处理取消与 SSE、校验报告、保存 Evidence/Report 并提交终态。默认引擎仍为 `agent_loop`。本原型不配置 checkpoint，断线不会触发图恢复，历史 Run 和事件游标继续由现有持久化契约负责。
+LangGraph 只负责模型决策、工具执行和条件转移。DiagnosisService 仍创建 Run、处理取消与 SSE、校验报告、保存 Evidence/Report 并提交终态。API 默认候选为 `langgraph`，设置 `EVIDENCEOPS_EXECUTION_ENGINE=agent_loop` 可回退。本原型不配置 checkpoint，断线不会触发图恢复，历史 Run 和事件游标继续由现有持久化契约负责。
 
 ## 图执行流程
 
 ```mermaid
 flowchart TD
     A[输入和 Run 由 DiagnosisService 管理] --> B[模型决策节点]
-    B -->|ToolCall| C[ToolRuntime 执行节点]
-    C --> D[Evidence 绑定并追加对话历史]
+    B -->|ToolCall| C[ToolRuntime 执行与 Evidence 绑定]
+    C --> D[工具结果和历史配对]
     D --> B
     B -->|最终回答或失败| E[AgentEvidenceCollector 转换]
     E --> F[DiagnosisService 确定性校验和终态事务]
 ```
 
-模型调用、上下文审计、Token 账本、工具参数校验、Evidence 身份和失败策略继续调用项目现有实现。图内最多执行与 AgentLoop 相同的模型轮数。
+模型调用、上下文审计、Token 账本、工具参数校验、Evidence 身份和失败策略继续调用项目现有执行服务。图内最多执行与 AgentLoop 相同的模型轮数。
 
 ## 执行引擎选择
 
-API 服务通过 `EVIDENCEOPS_EXECUTION_ENGINE` 选择 `agent_loop` 或 `langgraph`，默认 `agent_loop`。评测命令可独立选择：
+API 服务通过 `EVIDENCEOPS_EXECUTION_ENGINE` 选择 `agent_loop` 或 `langgraph`，默认 `langgraph`。评测命令仍默认 `agent_loop`，便于保留对照基线，可单独选择：
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 -m evidenceops.evaluation --mode mock --execution-engine agent_loop
@@ -33,12 +33,12 @@ API 服务通过 `EVIDENCEOPS_EXECUTION_ENGINE` 选择 `agent_loop` 或 `langgra
 
 ## 当前验证结果
 
-- 定向 Agent、取消、预算、SSE、评测及图测试：180 passed。
+- 完整回归：622 passed、9 skipped。PostgreSQL 17.12 集成已连通，之前 5 个知识检索断言现已通过。
+- 定向 Agent、取消、预算、SSE、评测及图测试：184 passed。
 - 固定 Mock 题集：AgentLoop 和 LangGraph 各 20/20 规则通过，逐题规则状态一致。
-- Mock 执行 P95：AgentLoop 5.87 ms，LangGraph 17.94 ms。此数字是当前机器上的单次评测批次，不能视为稳定性能结论。
+- Mock 执行 P95：AgentLoop 5.17 ms，LangGraph 8.18 ms。单次数据受机器与运行噪声影响，不能视为稳定性能结论。
 - 两边 Mock 语义审核均有 14 项 pending、6 项 execution-only。
-- 真实模型只完成了同题集前两道短题的对照，完整 20 题批次因单题模型等待时间过长未完成，不能据此宣称全题集真实模型等价。
-- PostgreSQL 集成回归受到当前 `127.0.0.1:5433` 连接超时影响，不能视为本批 PostgreSQL 全绿。
+- 真实模型单题对照：同一道 `correlated-timeout` 题两种引擎都通过全部规则、工具调用均为3/3、模型usage完整。AgentLoop约55.8秒/9508 Token，LangGraph约47.9秒/8974 Token。样本只有一题，之前一次双引擎请求也出现过规则失败，不能据此证明质量或性能等价。
 
 ## 已知限制
 
@@ -49,11 +49,15 @@ API 服务通过 `EVIDENCEOPS_EXECUTION_ENGINE` 选择 `agent_loop` 或 `langgra
 
 ## 复核路径
 
-- `src/evidenceops/application/langgraph_agent.py` 定义图节点和分支。
-- `src/evidenceops/application/agent_loop.py` 继续提供共享模型、上下文、工具及 Evidence 业务步骤。
+- `src/evidenceops/application/langgraph_agent.py` 定义模型决策、工具执行、结果写回节点和条件分支。
+- `src/evidenceops/application/agent_loop.py` 提供两种编排共用的类型化执行状态与业务步骤。
 - `src/evidenceops/application/agent_diagnosis_factory.py` 选择引擎并连接现有 Collector/Service。
 - `src/evidenceops/evaluation/__main__.py` 提供同题集执行引擎选择。
 - `tests/test_langgraph_agent.py` 验证旧循环与图的 Mock 结果一致及轮数上限。
+
+本批追加测试覆盖取消、整体超时、工具失败、上下文超预算和报告引用校验失败。两种引擎使用同一类型化执行状态与业务步骤，差异集中在循环驱动方式。
+
+PostgreSQL 精确向量路径现会查询预算上限加一条以发现超限，并在结果超过候选/向量预算时明确失败。词法语料用例使用唯一文档身份隔离数据库历史数据。PostgreSQL 精确检索身份保留为 `exact-cosine-pg-v1`，SQLite 精确扫描为 `exact-cosine-v1`。
 
 ## 真实短题对照记录
 

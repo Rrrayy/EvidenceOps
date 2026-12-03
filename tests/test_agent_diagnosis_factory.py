@@ -1,3 +1,4 @@
+from evidenceops.api.agent_app import build_agent_app
 from evidenceops.application.agent_diagnosis_factory import AgentDiagnosisAssembly,build_agent_diagnosis_assembly
 from evidenceops.application.model_protocol import FinalAnswer,StructuredFinalAnswer,ToolCall
 from evidenceops.domain.diagnosis_run import DiagnosisRun
@@ -61,3 +62,19 @@ def test_assembly_close_closes_provider_when_supported()->None:
 	assembly.close()
 
 	assert provider.closed is True
+
+
+def test_api_selects_langgraph_by_default_and_keeps_agent_loop_fallback(monkeypatch)->None:
+	monkeypatch.delenv("EVIDENCEOPS_EXECUTION_ENGINE",raising=False)
+	graph_app=build_agent_app(diagnosis_persistence=None)
+	try:
+		assert graph_app.state.assembly.execution_engine=="langgraph"
+	finally:
+		graph_app.state.assembly.close()
+
+	monkeypatch.setenv("EVIDENCEOPS_EXECUTION_ENGINE","agent_loop")
+	loop_app=build_agent_app(diagnosis_persistence=None)
+	try:
+		assert loop_app.state.assembly.execution_engine=="agent_loop"
+	finally:
+		loop_app.state.assembly.close()
