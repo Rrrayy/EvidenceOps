@@ -64,7 +64,7 @@ def test_build_publish_search_and_failed_rebuild(factory):
 	service.publish(document.document_id,set_id,None)
 	result=service.search(document.document_id,"RPC",encoder,threshold=0.5)
 	assert len(result)==1 and result[0].chunk==chunks[0]
-	assert result[0].retrieval_method=="exact-cosine-v1"
+	assert result[0].retrieval_method==("exact-cosine-pg-v1" if factory.kw["bind"].dialect.name=="postgresql" else "exact-cosine-v1")
 	assert service.search(document.document_id,"RPC",encoder,chunk_ids=frozenset())==()
 	assert service.search(document.document_id,"RPC",encoder,chunk_ids=frozenset([chunks[1].chunk_id]),threshold=0.5)==()
 	with pytest.raises(PublicationConflict): service.publish(document.document_id,set_id,None)

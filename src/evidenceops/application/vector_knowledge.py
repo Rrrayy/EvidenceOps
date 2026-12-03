@@ -154,9 +154,9 @@ class VectorKnowledgeService:
 		if postgres_sets:
 			if vector_mode=="hnsw" and config.dimensions>2000:
 				raise ValueError("当前维度超过HNSW向量索引上限2000，请改用EVIDENCEOPS_KNOWLEDGE_VECTOR_SEARCH=exact")
-			requested=self.max_candidates if threshold is not None else (candidate_k if method in ("hybrid","hybrid_bm25") else top_k)
-			ranked=self._search_postgres(postgres_sets,vector,config.dimensions,min(limit,requested),
+			ranked=self._search_postgres(postgres_sets,vector,config.dimensions,limit+1,
 				chunk_ids,threshold,vector_mode)
+			if len(ranked)>limit: raise ValueError("查询超过候选或向量内存预算")
 			if monotonic()>=deadline: raise TimeoutError("查询预算耗尽")
 			if method=="cosine": return ranked[:top_k]
 			keyword=keyword_ranking(ranked,query,candidate_k) if method=="hybrid" else bm25_ranking(ranked,query,candidate_k)

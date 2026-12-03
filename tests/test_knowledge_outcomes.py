@@ -79,12 +79,13 @@ def test_prepare_corpus_publishes_lexical_chunks_without_embedding(factory,tmp_p
 	(root:=tmp_path/"knowledge").mkdir()
 	(root/"rpc.md").write_text("# RPC\n\nRPC超时要检查下游延迟。",encoding="utf-8")
 	manifest_path=root/"manifest.json"
-	manifest_path.write_text(json.dumps({"documents":[{"document_id":"lexical-only","path":"rpc.md","title":"RPC"}]}),encoding="utf-8")
+	document_id="lexical-only-"+str(uuid4())
+	manifest_path.write_text(json.dumps({"documents":[{"document_id":document_id,"path":"rpc.md","title":"RPC"}]}),encoding="utf-8")
 	result=prepare_corpus(factory,manifest_path,None,publish=True)
 	assert len(result)==1
-	assert result[0]["document_id"]=="lexical-only" and result[0]["chunk_count"]==1
+	assert result[0]["document_id"]==document_id and result[0]["chunk_count"]==1
 	assert result[0]["embedding_set_id"] is None and result[0]["published"] and not result[0]["reused"]
-	matches=VectorKnowledgeService(factory).search_many(("lexical-only",),"RPC",method="bm25")
+	matches=VectorKnowledgeService(factory).search_many((document_id,),"RPC",method="bm25")
 	assert matches and matches[0].embedding_set_id is None and matches[0].retrieval_method=="bm25-v1"
 
 
