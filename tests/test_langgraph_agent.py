@@ -1,8 +1,10 @@
 import json
+from time import sleep
 
 from evidenceops.application.agent_diagnosis_factory import build_agent_diagnosis_assembly
 from evidenceops.application.model_protocol import StructuredFinalAnswer,ToolCall
 from evidenceops.application.agent_collection_result import AgentCollectionError
+from evidenceops.application.token_budget import ContextConfig
 from evidenceops.domain.diagnosis_run import DiagnosisRun
 from evidenceops.infrastructure.providers.mock_provider import MockProvider
 from evidenceops.mocks.thread_pool import build_thread_pool_tool
@@ -96,3 +98,65 @@ def test_langgraph_uses_existing_run_terminal_and_event_contract()->None:
 	assert result.report is not None
 	assert events[-1]["event"]=="run_completed"
 	assert [item["sequence"] for item in events]==list(range(1,len(events)+1))
+
+
+def test_langgraph_context_budget_failure_does_not_call_provider()->None:
+	calls=[]
+	provider=MockProvider((lambda request:calls.append(request),))
+	assembly=build_agent_diagnosis_assembly(provider,"mock",(),"order-service",execution_engine="langgraph",
+		context_config=ContextConfig(context_window_tokens=30,max_output_tokens=10,safety_margin_tokens=5,max_run_tokens=100))
+	try:
+		result=assembly.diagnosis_service.execute("request-context-budget","这是一段足够长的中文故障描述，应该超过窗口")
+	finally:
+		assembly.close()
+
+	assert result.run.status.value=="failed"
+	assert result.run.error_code=="CONTEXT_BUDGET_EXCEEDED"
+	assert calls==[]
+
+
+def test_langgraph_rejects_report_reference_outside_current_evidence()->None:
+	provider=MockProvider((ToolCall("call-pool","query_thread_pool_snapshot",{"service_name":"order-service"}),
+		build_final("evidence-from-another-run")))
+	assembly=build_agent_diagnosis_assembly(provider,"mock",(build_thread_pool_tool(),),"order-service",
+		execution_engine="langgraph")
+	try:
+		result=assembly.diagnosis_service.execute("request-invalid-report","检查线程池")
+	finally:
+		assembly.close()
+
+	assert result.run.status.value=="failed"
+	assert result.run.error_code=="INVALID_REPORT_EVIDENCE"
+	assert result.report is None
+
+
+def test_langgraph_cancellation_keeps_existing_run_terminal()->None:
+	events=[]
+	provider=MockProvider((lambda request:request.control.check() or build_final("unused"),))
+	assembly=build_agent_diagnosis_assembly(provider,"mock",(),"order-service",execution_engine="langgraph")
+	def sink(event):
+		events.append(event)
+		if event["event"]=="model_started":
+			assembly.diagnosis_service.request_cancel(event["run_id"])
+	try:
+		result=assembly.diagnosis_service.execute("request-cancel-graph","测试取消",sink)
+	finally:
+		assembly.close()
+
+	assert result.run.status.value=="cancelled"
+	assert events[-1]["event"]=="run_cancelled"
+
+
+def test_langgraph_run_timeout_keeps_existing_run_terminal()->None:
+	def delayed_answer(request):
+		sleep(0.03)
+		return build_final("unused")
+	assembly=build_agent_diagnosis_assembly(MockProvider((delayed_answer,)),"mock",(),"order-service",
+		execution_engine="langgraph",run_timeout_seconds=0.01)
+	try:
+		result=assembly.diagnosis_service.execute("request-timeout-graph","测试整体超时")
+	finally:
+		assembly.close()
+
+	assert result.run.status.value=="failed"
+	assert result.run.error_code=="RUN_TIMEOUT"

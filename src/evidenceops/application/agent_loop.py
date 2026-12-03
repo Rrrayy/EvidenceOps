@@ -4,7 +4,7 @@ from datetime import datetime,timezone
 from time import perf_counter
 from evidenceops.application.execution_record import ExecutionRecord
 
-from dataclasses import dataclass,replace
+from dataclasses import dataclass,field,replace
 from typing import Any
 from uuid import uuid4
 
@@ -32,6 +32,25 @@ class AgentLoopResult:
 	context_audits:tuple[ContextAudit,...]=()
 	context_budget_failure:dict[str,Any]|None=None
 	error_detail_code:str|None=None
+
+
+@dataclass(slots=True)
+class AgentExecutionState:
+	run_id:str
+	history:tuple[dict[str,Any],...]
+	ledger:TokenLedger|None
+	records:list[ExecutionRecord]=field(default_factory=list)
+	context_audits:list[ContextAudit]=field(default_factory=list)
+	tool_results:list[ToolResult]=field(default_factory=list)
+	model_round:int=0
+	pending_calls:tuple[ToolCall,...]=()
+	pending_results:tuple[ToolResult,...]=()
+	final_answer:FinalAnswer|StructuredFinalAnswer|None=None
+	error_code:str|None=None
+	error_message:str|None=None
+	context_budget_failure:dict[str,Any]|None=None
+	error_detail_code:str|None=None
+	phase:str="model"
 
 
 class AgentLoop:
@@ -72,112 +91,130 @@ class AgentLoop:
 
 	def run(self,prompt:str,run_id:str|None=None,events:RunEvents|None=None,budget:RunBudget|None=None,
 		control:RunControl|None=None)->AgentLoopResult:
+		state=self.new_execution_state(prompt,run_id)
+		while state.phase not in ("complete","failed"):
+			if state.phase=="model":
+				self.run_model_step(state,events,budget,control)
+			elif state.phase=="tools":
+				self.run_tool_step(state,events,budget,control)
+			else:
+				self.append_tool_results_step(state)
+		return self.execution_result(state)
+
+	def new_execution_state(self,prompt:str,run_id:str|None=None)->AgentExecutionState:
 		prompt,run_id=self._validate(prompt,run_id)
-
-		history=self._build_history(prompt)
-
-		records:list[ExecutionRecord]=[]
-		context_audits:list[ContextAudit]=[]
 		ledger=TokenLedger(self._context_config) if self._context_config is not None else None
-		def finish(final_answer,tool_results,error_code,error_message=None,context_budget_failure=None,error_detail_code=None):
-			return AgentLoopResult(final_answer,tool_results,error_code,error_message,tuple(records),tuple(context_audits),context_budget_failure,error_detail_code)
+		return AgentExecutionState(run_id,self._build_history(prompt),ledger)
 
-		tool_results:list[ToolResult]=[]
-
-		# 限制模型轮次，同轮多工具批次不逐项消耗轮次预算。
-		for model_round in range(1,self._max_steps+1):
-			call_result=None
-			try:
-				if control is not None:
-					control.check()
-				call_timeout=budget.limit(self._timeout_seconds) if budget is not None else self._timeout_seconds
-			except RunCancelled:
-				return finish(None,tuple(tool_results),"RUN_CANCELLED","诊断已取消")
-			except RunBudgetExceeded:
-				return finish(None,tuple(tool_results),"RUN_TIMEOUT","诊断整体执行预算已耗尽")
-			try:
-				request,assembly=self._start_model_round(history,tool_results,ledger,run_id,call_timeout,control,budget)
-			except ContextBudgetError as error:
-				return finish(None,tuple(tool_results),error.error_code,str(error),{
-					"error_code":error.error_code,"message":str(error),**error.details})
-
-			if assembly is not None:
-				context_audits.append(ContextAudit(model_round,request.request_id,assembly))
-			started_at=datetime.now(timezone.utc)
-			started_clock=perf_counter()
-			if events is not None:
-				events.emit("model_started",model_round=model_round,model_request_id=request.request_id,model=self._model,
-					timeout_seconds=request.timeout_seconds)
-
-			try:
-				call_result=self._gateway.complete(request)
-				if control is not None:
-					control.check()
-				# HTTP阶段超时不是硬截止时间；拒绝超过共享截止时间才到达的回答。
-				if budget is not None:
-					budget.check()
-			except RunCancelled:
-				self._record_model_round(records,events,request,model_round,assembly,ledger,call_result,
-					started_at,started_clock,"RUN_CANCELLED")
-				return finish(None,tuple(tool_results),"RUN_CANCELLED","诊断已取消")
-			except RunBudgetExceeded:
-				self._record_model_round(records,events,request,model_round,assembly,ledger,call_result,
-					started_at,started_clock,"RUN_TIMEOUT")
-				return finish(None,tuple(tool_results),"RUN_TIMEOUT","诊断整体执行预算已耗尽")
-			except ModelGatewayError as error:
-				if budget is not None and budget.remaining()<=0:
-					self._record_model_round(records,events,request,model_round,assembly,ledger,call_result,
-						started_at,started_clock,"RUN_TIMEOUT")
-					return finish(None,tuple(tool_results),"RUN_TIMEOUT","诊断整体执行预算已耗尽")
-				self._record_model_round(records,events,request,model_round,assembly,ledger,call_result,
-					started_at,started_clock,error.error_code)
-				return finish(
-					final_answer=None,
-					tool_results=tuple(tool_results),
-					error_code=error.error_code,
-					error_message=error.error_message,
-				)
-			except Exception:
-				self._record_model_round(records,events,request,model_round,assembly,ledger,call_result,
-					started_at,started_clock,"MODEL_EXECUTION_FAILED")
-				return finish(
-					final_answer=None,
-					tool_results=tuple(tool_results),
-					error_code="MODEL_EXECUTION_FAILED",
-					error_message="模型调用失败",
-				)
-
-			self._record_model_round(records,events,request,model_round,assembly,ledger,call_result,
-				started_at,started_clock)
-			response=call_result.response
-			if call_result.usage is not None and call_result.usage.status=="invalid":
-				return finish(None,tuple(tool_results),"TOKEN_USAGE_INVALID","模型返回的Token计量格式无效")
-
-			if isinstance(response,(FinalAnswer,StructuredFinalAnswer)):
-				return finish(final_answer=response,tool_results=tuple(tool_results),error_code=None)
-
-			if not isinstance(response,(ToolCall,ToolCallBatch)):
-				return finish(None,tuple(tool_results),"INVALID_MODEL_RESPONSE","模型返回了无法识别的响应类型")
-
+	def run_model_step(self,state:AgentExecutionState,events:RunEvents|None=None,budget:RunBudget|None=None,
+		control:RunControl|None=None)->None:
+		state.model_round+=1
+		try:
+			if control is not None:
+				control.check()
+			call_timeout=budget.limit(self._timeout_seconds) if budget is not None else self._timeout_seconds
+		except RunCancelled:
+			self._fail(state,"RUN_CANCELLED","诊断已取消")
+			return
+		except RunBudgetExceeded:
+			self._fail(state,"RUN_TIMEOUT","诊断整体执行预算已耗尽")
+			return
+		try:
+			request,assembly=self._start_model_round(state.history,state.tool_results,state.ledger,state.run_id,
+				call_timeout,control,budget)
+		except ContextBudgetError as error:
+			state.context_budget_failure={"error_code":error.error_code,"message":str(error),**error.details}
+			self._fail(state,error.error_code,str(error))
+			return
+		if assembly is not None:
+			state.context_audits.append(ContextAudit(state.model_round,request.request_id,assembly))
+		started_at,started_clock=self._model_started(request,state.model_round,events)
+		call_result=None
+		try:
+			call_result=self._gateway.complete(request)
+			if control is not None:
+				control.check()
+			if budget is not None:
+				budget.check()
+		except RunCancelled:
+			self._record_model_round(state.records,events,request,state.model_round,assembly,state.ledger,call_result,
+				started_at,started_clock,"RUN_CANCELLED")
+			self._fail(state,"RUN_CANCELLED","诊断已取消")
+			return
+		except RunBudgetExceeded:
+			self._record_model_round(state.records,events,request,state.model_round,assembly,state.ledger,call_result,
+				started_at,started_clock,"RUN_TIMEOUT")
+			self._fail(state,"RUN_TIMEOUT","诊断整体执行预算已耗尽")
+			return
+		except ModelGatewayError as error:
+			if budget is not None and budget.remaining()<=0:
+				code,message="RUN_TIMEOUT","诊断整体执行预算已耗尽"
+			else:
+				code,message=error.error_code,error.error_message
+			self._record_model_round(state.records,events,request,state.model_round,assembly,state.ledger,call_result,
+				started_at,started_clock,code)
+			self._fail(state,code,message)
+			return
+		except Exception:
+			self._record_model_round(state.records,events,request,state.model_round,assembly,state.ledger,call_result,
+				started_at,started_clock,"MODEL_EXECUTION_FAILED")
+			self._fail(state,"MODEL_EXECUTION_FAILED","模型调用失败")
+			return
+		self._record_model_round(state.records,events,request,state.model_round,assembly,state.ledger,call_result,
+			started_at,started_clock)
+		response=call_result.response
+		if call_result.usage is not None and call_result.usage.status=="invalid":
+			self._fail(state,"TOKEN_USAGE_INVALID","模型返回的Token计量格式无效")
+		elif isinstance(response,(FinalAnswer,StructuredFinalAnswer)):
+			state.final_answer=response
+			state.phase="complete"
+		elif not isinstance(response,(ToolCall,ToolCallBatch)):
+			self._fail(state,"INVALID_MODEL_RESPONSE","模型返回了无法识别的响应类型")
+		else:
 			calls=(response,) if isinstance(response,ToolCall) else response.calls
-			seen_ids={result.tool_call_id for result in tool_results}
+			seen_ids={result.tool_call_id for result in state.tool_results}
 			if any(call.tool_call_id in seen_ids for call in calls):
-				return finish(None,tuple(tool_results),"MODEL_PROTOCOL_ERROR","工具调用ID不能跨轮重复")
+				self._fail(state,"MODEL_PROTOCOL_ERROR","工具调用ID不能跨轮重复")
+			else:
+				state.pending_calls=calls
+				state.phase="tools"
 
-			bound_results=self._run_tools(calls,run_id,model_round,records,events,budget,control)
-			tool_results.extend(bound_results)
-			history=self._append_tool_history(history,calls,bound_results)
+	def run_tool_step(self,state:AgentExecutionState,events:RunEvents|None=None,budget:RunBudget|None=None,
+		control:RunControl|None=None)->None:
+		try:
+			results=self._run_tools(state.pending_calls,state.run_id,state.model_round,state.records,events,budget,control)
+		except RunCancelled:
+			self._fail(state,"RUN_CANCELLED","诊断已取消")
+			return
+		except RunBudgetExceeded:
+			self._fail(state,"RUN_TIMEOUT","诊断整体执行预算已耗尽")
+			return
+		state.pending_results=results
+		state.phase="append_results"
 
-			# 保留现有失败策略：完整收齐本批结果后停止诊断，不生成残缺报告。
-			failed=next((result for result in bound_results if not result.ok),None)
-			if failed is not None:
-				return finish(None,tuple(tool_results),failed.error_code,failed.error_message,error_detail_code=failed.error_detail_code)
-		return finish(
-			final_answer=None,
-			tool_results=tuple(tool_results),
-			error_code="AGENT_MAX_STEPS",
-			error_message="Agent Loop达到最大执行步数",
-		)
+	def append_tool_results_step(self,state:AgentExecutionState)->None:
+		state.tool_results.extend(state.pending_results)
+		state.history=self._append_tool_history(state.history,state.pending_calls,state.pending_results)
+		failed=next((result for result in state.pending_results if not result.ok),None)
+		if failed is not None:
+			self._fail(state,failed.error_code,failed.error_message,failed.error_detail_code)
+		elif state.model_round>=self._max_steps:
+			self._fail(state,"AGENT_MAX_STEPS","Agent Loop达到最大执行步数")
+		else:
+			state.phase="model"
+		state.pending_calls=()
+		state.pending_results=()
+
+	def execution_result(self,state:AgentExecutionState)->AgentLoopResult:
+		return AgentLoopResult(state.final_answer,tuple(state.tool_results),state.error_code,state.error_message,
+			tuple(state.records),tuple(state.context_audits),state.context_budget_failure,state.error_detail_code)
+
+	@staticmethod
+	def _fail(state:AgentExecutionState,code:str,message:str,detail_code:str|None=None)->None:
+		state.error_code=code
+		state.error_message=message
+		state.error_detail_code=detail_code
+		state.phase="failed"
 
 	@staticmethod
 	def _append_tool_history(history:tuple[dict[str,Any],...],calls:tuple[ToolCall,...],
