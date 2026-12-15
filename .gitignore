@@ -56,4 +56,5 @@ output/
 !/SECURITY.md
 !/CHANGELOG.md
 !/docs/**/*.md
+!/cpp/log_evidence_engine/README.md
 !.github/**/*.md

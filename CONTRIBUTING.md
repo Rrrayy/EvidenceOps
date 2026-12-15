@@ -2,6 +2,8 @@
 
 Thanks for your interest in contributing. This document covers the development setup, the commands used to verify changes, and what a good pull request looks like.
 
+For project orientation, start with the [documentation hub](docs/README.md) and [current architecture status](docs/architecture-status.md). The root READMEs describe the user-facing behavior; dated validation reports preserve results from their recorded test runs.
+
 ## Development setup
 
 | Component | Version |
@@ -70,10 +72,11 @@ The 20-case diagnosis evaluation suite can be run offline:
 
 - [ ] Domain rules stay separate from model/database adapters and frontend transport.
 - [ ] Failure-path tests are included for the changed behavior.
-- [ ] Both `README.md` (简体中文) and `README.en.md` (English) are updated when API or configuration documentation changes.
-- [ ] No credentials, local databases, or generated evaluation artifacts are committed.
+- [ ] Both `README.md` (简体中文) and `README.en.md` (English) stay aligned when user-facing APIs, configuration, or project scope changes.
+- [ ] Current architecture and operational documentation reflect behavior that is implemented and verified.
+- [ ] No credentials, local databases, personal files, or temporary run outputs are committed. Reviewed evaluation baselines may be committed when they are intentional, identified, and reproducible artifacts.
 - [ ] Python dependency changes go through `requirements.txt` / `requirements-dev.txt`; frontend changes go through `package-lock.json`.
-- [ ] The "What it does not do" section of the READMEs still holds — if a change extends the operating scope, call it out explicitly in the PR description.
+- [ ] The current deployment boundaries in the READMEs still match the product. Describe scope changes explicitly in the pull request.
 
 ## Code of conduct
 

@@ -1,21 +1,21 @@
 <div align="center">
-<img src="https://capsule-render.vercel.app/api?type=soft&height=280&color=0:0b1f3a,100:14355f&section=header&text=EvidenceOps&fontSize=72&fontColor=e8f1fb&desc=Evidence-driven%20workbench%20for%20software%20incident%20diagnosis&descSize=18&descAlignY=62" width="100%" alt="EvidenceOps"/>
+  <h1>EvidenceOps</h1>
+  <p><strong>Evidence-driven Agent workbench for software incident diagnosis</strong></p>
+  <p>LangGraph workflow · controlled tool runtime · traceable Evidence · offline quality evaluation</p>
+  <p>
+    <a href="README.md">简体中文</a> ·
+    <a href="#quick-start">Quick start</a> ·
+    <a href="docs/README.en.md">Documentation</a> ·
+    <a href="#architecture">Architecture</a> ·
+    <a href="#testing">Tests</a>
+  </p>
+  <p>
+    <img alt="Python 3.14" src="https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white">
+    <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-000000?logo=next.js">
+    <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-00599C?logo=c%2B%2B">
+    <img alt="License Apache 2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue">
+  </p>
 </div>
-
-<p align="center">
-  <a href="README.md"><img alt="简体中文" src="https://img.shields.io/badge/Switch_Language-简体中文-14355f?style=for-the-badge"></a>
-</p>
-
-<p align="center">
-  <a href="#quick-start">Quick start</a> · <a href="#capabilities">Capabilities</a> · <a href="#evaluation">Evaluation</a> · <a href="#architecture">Architecture</a> · <a href="#testing">Tests</a>
-</p>
-
-<p align="center">
-  <img alt="python" src="https://img.shields.io/badge/python-3.14-3776AB">
-  <img alt="node" src="https://img.shields.io/badge/node.js-%E2%89%A520.9-339933">
-  <img alt="cpp" src="https://img.shields.io/badge/C%2B%2B-20-00599C">
-  <img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-blue">
-</p>
 
 > **When the assistant tells you "the root cause is a config change in order-service" — how do you prove to your team that it did not guess it?**
 
@@ -25,16 +25,28 @@
 
 *Report, evidence references and execution timeline in one screen. Mock demo data — conclusions are labelled as demonstration output.*
 
-**What it is.** A local workbench for diagnosing software incidents. The Agent queries logs, metrics, configuration, and troubleshooting references through bounded, read-only tools, then links diagnosis claims to evidence collected during the same Run. The web console provides execution traces, evidence inspection, model connection management, and persisted Run history.
+A local workbench for diagnosing software incidents. The Agent queries logs, metrics, configuration, and troubleshooting references through bounded, read-only tools, then links diagnosis claims to Evidence collected during the same Run. The web console provides execution traces, evidence inspection, model connection management, and persisted Run history.
 
-**Demo mode:** the repository includes a deterministic Mock provider and sample `order-service` data. Mock returns fixed demonstration findings and does not interpret user input; reports label its output as a demonstration. The web console can also configure a real OpenAI-compatible diagnosis model.
+The repository includes a deterministic Mock provider and sample `order-service` data. Mock returns fixed demonstration findings and does not interpret user input; reports label its output as a demonstration. The web console can also configure a real OpenAI-compatible diagnosis model.
 
-**What it does not do.**
+**Current deployment boundaries**
 
 - It is not a multi-tenant service: no remote identity, no multi-user authorization, no distributed coordination — one local machine, one API worker.
 - Text pasted or imported into the diagnosis input is a problem description, never auto-uploaded log evidence. Log files are registered by the operator on the server and read through a bounded C++20 parser pipeline; this grants no arbitrary path access or general runtime parsing.
-- Citation checks verify evidence identity and ownership — not that a source semantically supports the claim. The confrontation stays with you.
+- Citation checks verify Evidence identity and Run ownership. Semantic support requires separate review.
 - The Inno Setup recipe has not been built and accepted as a release installer; run from source.
+
+## Documentation map
+
+| Topic | Document | What it covers |
+| --- | --- | --- |
+| Index | [Documentation hub](docs/README.en.md) | Find maintained docs by role and topic |
+| Current architecture | [Architecture status](docs/architecture-status.md) | Current workflow, module boundaries, operating limits, and evaluation scope |
+| Local operation | [Installation and storage](CUSTOMER_INSTALLATION.md) | Setup, data, model configuration, backup, and restore |
+| Development | [Contributing](CONTRIBUTING.md) | Environment, tests, and review checklist |
+| Semantic evaluation | [Human review workflow](docs/evaluation-human-review-v1.md) | Frozen batches, claim review, and metrics |
+| Frontend contract | [Model connection API](frontend/MODEL_CONNECTIONS_CONTRACT.md) | API behavior and security boundaries |
+| Log parser | [C++20 log parser CLI](cpp/log_evidence_engine/README.md) | Build, resource limits, output, and failures |
 
 ## Capabilities
 
@@ -43,7 +55,7 @@
 
 | Capability | Behavior |
 | --- | --- |
-| Orchestration | Provider-independent Agent Loop, OpenAI-compatible adapter, deterministic Mock |
+| Orchestration | LangGraph staged workflow by default, AgentLoop fallback, OpenAI-compatible adapter, deterministic Mock |
 | Controlled tools | Allowlisted registration, argument validation, bounded execution, call correlation, cooperative cancellation |
 | Log parsing | C++20 CLI parses supported formats; Python adapter validates versioned JSON and builds traceable log Evidence |
 | Evidence-backed reports | Source, observation time, location, version, content hash, Run-scoped reference checks, archived snapshots |
@@ -161,39 +173,40 @@ Replace the URL/model with provider configuration. The adapter uses Chat Complet
 ## Architecture
 
 ```mermaid
-flowchart TD
-    Browser["Web console: Next.js / React"] --> Proxy["Same-origin API proxy / AI SDK SSE adapter"]
-    Proxy --> Install["Installation and storage management"]
-    Install --> API["FastAPI diagnosis API"]
-    Client["HTTP / SSE client"] --> API
-    API --> Service["Diagnosis Service"]
-    Service --> Loop["Agent Loop"]
-    Loop --> Context["Context Assembler / Token Ledger"]
-    Context --> Gateway["LLM Gateway"]
-    Gateway --> Provider["Mock / OpenAI-compatible provider"]
-    Loop --> Runtime["Tool Runtime"]
-    Runtime --> Samples["Sample log / metric / config connectors"]
-    Runtime --> Parsed["Allowlisted log tool"]
-    Parsed --> Adapter["Python adapter: resource bounds and JSON validation"]
-    Adapter --> CLI["C++20 log parser CLI"]
-    CLI --> Files["Server-registered local log files"]
-    Runtime --> Knowledge["Knowledge retrieval tool"]
-    Knowledge --> Corpus["Relational database: published knowledge and vectors"]
-    Samples --> Evidence["Evidence Collector"]
-    Adapter --> Evidence
-    Knowledge --> Evidence
-    Evidence --> Loop
-    Loop --> Report["Structured draft / reference validation / report"]
-    Report --> Service
-    Service --> Store["SQLite / PostgreSQL: Runs, Evidence, reports, execution records, events, model snapshots"]
-    API --> History["History and event replay"]
-    History --> Store
-    Proxy --> Connections["Model connection management / encrypted credentials"]
-    Connections --> Provider
-    Eval["Offline evaluation / CLI review"] --> Service
+flowchart LR
+    Browser["Web console"] --> Proxy["Same-origin proxy / SSE"] --> API["FastAPI"] --> Service["DiagnosisService"]
+    Client["HTTP client"] --> API
+    Service --> Workflow
+    subgraph Workflow["LangGraph · single-Agent staged workflow"]
+        Plan["tool_planning"] --> Observation["Observation subgraph"] --> KnowledgeStage["Knowledge subgraph"] --> Merge["Evidence merge"] --> Report["Report generation"]
+        Plan --> Context["Context Planner"]
+        Report --> Context
+        Context --> Gateway["LLM Gateway"]
+        Gateway --> Provider["Mock / OpenAI-compatible model"]
+        Provider --> Plan
+        Provider --> Report
+    end
+    Runtime["ToolRuntime"] --> Connectors["Logs / metrics / config"]
+    Observation --> Runtime
+    KnowledgeStage --> Runtime
+    Runtime --> Parser["Python adapter"] --> CLI["C++20 parser CLI"] --> Files["Server-registered logs"]
+    Runtime --> Retrieval["Knowledge retrieval"] --> Corpus["PostgreSQL + pgvector"]
+    Connectors --> Evidence["Evidence factory"]
+    Parser --> Evidence
+    Retrieval --> Evidence --> Merge
+    Report --> Service --> Store[("SQLite / PostgreSQL")]
+    API --> History["History and event replay"] --> Store
+    Proxy --> Connections["Model connections / encrypted credentials"] --> Provider
+    Eval["Offline evaluation / human review"] --> Service
+    classDef app fill:#e8f1ff,stroke:#3267a8,color:#13243a,stroke-width:1.5px
+    classDef agent fill:#e8f7f4,stroke:#188477,color:#102c2a,stroke-width:1.5px
+    classDef data fill:#fff4df,stroke:#bd8525,color:#38290f,stroke-width:1.5px
+    class Browser,Proxy,API,Service,History,Connections,Eval app
+    class Plan,Observation,KnowledgeStage,Merge,Report,Context,Gateway,Provider,Runtime agent
+    class Connectors,Parser,CLI,Files,Retrieval,Corpus,Evidence,Store data
 ```
 
-The model proposes tool calls; Tool Runtime only executes registered capabilities after argument validation. Log files pass through the C++ CLI and Python boundary checks before becoming Evidence; knowledge fragments remain separately identified as troubleshooting references. The application layer owns Run lifecycle, context budgets, cancellation, and report construction. Infrastructure supplies database and model adapters.
+The API defaults to a LangGraph workflow for planning, Observation, Knowledge, Evidence merge, and report stages. `EVIDENCEOPS_EXECUTION_ENGINE=agent_loop` keeps the AgentLoop fallback available. Observation and Knowledge are planned tool-execution subgraphs without independent reasoning loops, so the current system is a single-Agent staged workflow. The model proposes tool requests; ToolRuntime executes only registered capabilities after validation. Log files pass through the C++ CLI and Python boundary checks before becoming Evidence; knowledge fragments remain separately identified as troubleshooting references. DiagnosisService owns the Run lifecycle, cancellation, terminal validation, and transaction commit.
 
 ### Log evidence pipeline
 
@@ -214,7 +227,7 @@ Manifest paths are controlled by the operator; roles are `server`, `client`, or 
 
 ### Context window and token budgets
 
-Before each model request, the Agent Loop estimates the full current message history, tool definitions, and response format, then reserves output capacity and a safety margin. Defaults are a `32768`-token context window, `2048` output tokens per call, a `256`-token safety margin, and a `16384`-token cumulative budget per Run. Model connections can store limits per model, and each Run retains the configuration snapshot.
+Before each model request, the shared AgentLoop execution component estimates the current message history, tool definitions, and response format, then reserves output capacity and a safety margin. Defaults are a `32768`-token context window, `2048` output tokens per call, a `256`-token safety margin, and a `32768`-token cumulative budget per Run. Model connections can store limits per model, and each Run retains the configuration snapshot.
 
 `heuristic-json-v1` estimates from serialized text length. It is not a provider tokenizer and does not guarantee exact capacity. When the provider reports usage, input, output, and total token counts are recorded; missing or invalid usage remains explicitly marked. If a request exceeds its context budget or the Run budget, it fails before being sent to the model; history is not silently truncated or discarded. **Automatic summarization, priority-based evidence pruning, chunk compression, and provider tokenizer adapters are not implemented.** The frontend timeline displays per-call estimates, output reservations, and provider usage when available. SSE streams execution events, not generated model tokens.
 
@@ -353,7 +366,7 @@ The installation entry point resolves the current schema from the migration chai
 | `EVIDENCEOPS_CONTEXT_WINDOW_TOKENS` | `32768` | Context window snapshot/default |
 | `EVIDENCEOPS_MAX_OUTPUT_TOKENS` | `2048` | Per-request output reservation |
 | `EVIDENCEOPS_CONTEXT_SAFETY_MARGIN_TOKENS` | `256` | Input estimate safety margin |
-| `EVIDENCEOPS_MAX_RUN_TOKENS` | `16384` | Cumulative Run token budget |
+| `EVIDENCEOPS_MAX_RUN_TOKENS` | `32768` | Cumulative Run token budget |
 | `EVIDENCEOPS_TOKEN_ESTIMATOR_ID` | `heuristic-json-v1` | Token estimate implementation identifier |
 | `EVIDENCEOPS_CONTEXT_LIMITS_SOURCE` | `local_conservative` | Source label for resolved context limits; not provider verification |
 | `EVIDENCEOPS_LOG_SOURCES_FILE` | — | Server-managed allowlist of local log sources |
@@ -423,22 +436,28 @@ History/replay require persistent storage: installed SQLite or PostgreSQL; the d
 
 ## Evaluation
 
-The 20-case suite reuses the diagnostic runtime without HTTP/PostgreSQL. Automated rules inspect tool arguments, expected outcomes, evidence, and references. CLI review evaluates report meaning.
+The fixed diagnosis suite runs through the application runtime. Automated checks measure tool contracts, Run-scoped Evidence identity, report references, context visibility, and usage metadata. Human review evaluates each report claim against its cited Evidence and a frozen case standard. Retrieval experiments report fragment-level Recall, Precision, and MRR separately.
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 -m evidenceops.evaluation --mode mock --output eval_result_mock.json
-.\.venv\Scripts\python.exe -X utf8 -m evidenceops.evaluation review eval_result_mock.json
+.\.venv\Scripts\python.exe -X utf8 -m evidenceops.evaluation review-freeze `
+  eval_result_real.json --cases samples/evaluation/cases.json `
+  --references samples/evaluation/semantic_references.json --output eval_review_batch.json
+.\.venv\Scripts\python.exe -X utf8 -m evidenceops.evaluation review `
+  eval_review_batch.json --reviewer reviewer-a
 ```
 
-Use `--mode real` with provider variables configured for real-model evaluation. Review accepts y/n and an optional comment, saves each decision, and resumes pending cases.
+Set provider configuration and use `--mode real` for a real-model run. Freeze the exact output, case set, and semantic references before review. The review workflow supports independent reviewers, dispute tracking, adjudication, and validated JSON import/export. Historical results without a captured model request report Evidence visibility as unknown.
 
 | Metric | Definition |
 | --- | --- |
 | `rule_pass_rate` | Rule-passed cases / all cases |
-| `semantic_pass_rate` | Human-approved cases / all cases |
-| `final_pass_rate` | Cases passing both / all cases |
+| `semantic_quality.root_cause_support_rate` | Root causes rated fully supported / eligible reviewed root causes |
+| `semantic_quality.recommendation_evidence_support_rate` | Recommendations rated fully supported / eligible reviewed recommendations |
+| `semantic_quality.required_fact_coverage_rate` | Applicable required facts covered / applicable required facts |
+| `semantic_quality.evidence_insufficient_correct_refusal_rate` | Appropriate responses / reviewed insufficient-evidence cases |
 
-Pending reviews and exceptions remain in the denominator. Correctly rejected invalid requests can pass. Mock results verify engineering behavior, not real-model accuracy.
+Runs without a report remain in execution checks and are excluded from claim-quality denominators. Disputed reviews stay outside semantic quality rates until adjudicated. Single-review results do not claim inter-rater agreement. Mock results verify engineering behavior, not real-model accuracy. See the [human semantic review guide](docs/evaluation-human-review-v1.md) for the full workflow.
 
 ## Testing
 
@@ -483,7 +502,7 @@ First-run scenarios require an uninitialized directory. Select individual groups
 
 ## Contributing
 
-Keep domain rules separate from model/database adapters and frontend transport. Include relevant failure-path tests and matching API/configuration documentation in both READMEs. Do not commit credentials, local databases or generated evaluation artifacts. Python files pin direct dependencies; frontend installs use `package-lock.json`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, test commands, and pull-request checklist.
+Keep domain rules separate from model/database adapters and frontend transport. Include relevant failure-path tests and matching API/configuration documentation in both READMEs. Do not commit credentials, local databases, personal files, or temporary evaluation runs. Reviewed and traceable evaluation baselines may be committed with their case set and scope documented. Python files pin direct dependencies; frontend installs use `package-lock.json`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, test commands, and pull-request checklist.
 
 ## Security
 

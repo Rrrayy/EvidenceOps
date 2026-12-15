@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- LangGraph staged diagnosis workflow as the API default, with the AgentLoop fallback retained.
+- Versioned Prompt, report-schema, and tool-schema fingerprints captured in Run configuration snapshots.
+- Evaluation provenance for Prompt fingerprints, source-tree hashes, visible Evidence, and workspace state.
+- PostgreSQL integration-test isolation using per-run schemas, plus regression coverage for workflow, tool, and evidence boundaries.
+- Repository documentation hub and preserved RAG, diagnosis, and semantic-review experiment baselines.
+
+### Changed
+
+- RAG experiment reporting now distinguishes retrieval measurements from evidence support and generation quality.
+- Repository entry points describe the current single-Agent staged workflow and its deployment limits.
+
 ## [0.1.0] - 2026-10-23
 
 ### Added

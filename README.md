@@ -1,21 +1,21 @@
 <div align="center">
-<img src="https://capsule-render.vercel.app/api?type=soft&height=280&color=0:0b1f3a,100:14355f&section=header&text=EvidenceOps&fontSize=72&fontColor=e8f1fb&desc=Evidence-driven%20workbench%20for%20software%20incident%20diagnosis&descSize=18&descAlignY=62" width="100%" alt="EvidenceOps"/>
+  <h1>EvidenceOps</h1>
+  <p><strong>面向软件故障诊断的证据驱动 Agent 工作台</strong></p>
+  <p>LangGraph 工作流 · 受控工具运行时 · 可追溯 Evidence · 离线质量评测</p>
+  <p>
+    <a href="README.en.md">English</a> ·
+    <a href="#快速启动">快速启动</a> ·
+    <a href="docs/README.md">文档中心</a> ·
+    <a href="#系统架构">系统架构</a> ·
+    <a href="#测试">测试</a>
+  </p>
+  <p>
+    <img alt="Python 3.14" src="https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white">
+    <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-000000?logo=next.js">
+    <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-00599C?logo=c%2B%2B">
+    <img alt="License Apache 2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue">
+  </p>
 </div>
-
-<p align="center">
-  <a href="README.en.md"><img alt="English" src="https://img.shields.io/badge/切换语言-English-14355f?style=for-the-badge"></a>
-</p>
-
-<p align="center">
-  <a href="#快速启动">快速启动</a> · <a href="#核心能力">核心能力</a> · <a href="#评测">评测</a> · <a href="#系统架构">系统架构</a> · <a href="#测试">测试</a>
-</p>
-
-<p align="center">
-  <img alt="python" src="https://img.shields.io/badge/python-3.14-3776AB">
-  <img alt="node" src="https://img.shields.io/badge/node.js-%E2%89%A520.9-339933">
-  <img alt="cpp" src="https://img.shields.io/badge/C%2B%2B-20-00599C">
-  <img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-blue">
-</p>
 
 > **当 AI 告诉你"根因是 order-service 的配置变更"，你拿什么向团队证明它不是猜的？**
 
@@ -25,16 +25,28 @@
 
 *报告、证据引用与执行轨迹同屏。截图使用 Mock 演示数据，结论已标注为演示输出。*
 
-**这是什么。** 面向软件运行故障的本机诊断工作台。Agent 通过受限的只读工具查询日志、指标、配置和排障资料，将一次运行中的观测证据与诊断建议关联起来。网页控制台提供运行跟踪、证据检查、模型连接管理和历史回查。
+EvidenceOps 是面向软件运行故障的本机诊断工作台。Agent 通过受限的只读工具查询日志、指标、配置和排障资料，将本次 Run 中收集的 Evidence 与诊断建议关联起来。网页控制台提供运行跟踪、证据检查、模型连接管理和历史回查。
 
-**演示模式：**仓库提供确定性的 Mock 模型和 `order-service` 样例数据。Mock 返回固定演示结论，不会理解用户输入；报告会明确标记为演示。网页也可以配置真实的 OpenAI-compatible 诊断模型。
+仓库提供确定性的 Mock 模型和 `order-service` 样例数据。Mock 返回固定演示结论，不会理解用户输入；报告会明确标记为演示。网页也可以配置真实的 OpenAI-compatible 诊断模型。
 
-**它不做什么。**
+**当前部署边界**
 
 - 它不是多租户服务：没有远程身份认证、多用户授权与分布式协调——一台本机、一个 API worker。
 - 诊断输入中的粘贴或导入文本只作为问题描述，不会自动上传为日志证据。日志文件由部署者在服务端登记，经 C++20 解析管线的受控查询转成证据；这不是任意路径访问或通用语言运行时解析。
-- 引用校验只证明证据的身份与归属，不证明来源在语义上支持结论；对质仍由你完成。
+- 引用校验证明 Evidence 的身份与 Run 归属。结论是否受到正文语义支持仍需单独审核。
 - Inno Setup 配置尚未构建并验收为可发布安装包；请以源码方式运行。
+
+## 文档导航
+
+| 主题 | 文档 | 适用内容 |
+| --- | --- | --- |
+| 文档索引 | [文档中心](docs/README.md) | 按角色和主题查找项目文档 |
+| 当前架构 | [架构现状](docs/architecture-status.md) | 已实现工作流、模块边界、运行限制和评测范围 |
+| 本机运行 | [客户安装与数据存储](CUSTOMER_INSTALLATION.md) | 安装、数据目录、模型设置、备份和恢复 |
+| 贡献开发 | [贡献指南](CONTRIBUTING.md) | 环境、测试、代码提交检查 |
+| 语义评测 | [人工语义评测流程](docs/evaluation-human-review-v1.md) | 冻结评测批次、Claim 审核与指标解释 |
+| 前端契约 | [模型连接接口契约](frontend/MODEL_CONNECTIONS_CONTRACT.md) | 前后端模型连接 API 与安全边界 |
+| 日志解析器 | [C++20 日志解析 CLI](cpp/log_evidence_engine/README.md) | 构建、输入限制、输出契约和错误语义 |
 
 ## 核心能力
 
@@ -43,7 +55,7 @@
 
 | 能力 | 行为 |
 | --- | --- |
-| 诊断编排 | 独立于供应商的 Agent Loop、OpenAI-compatible 适配器、确定性 Mock |
+| 诊断编排 | LangGraph 阶段式工作流、AgentLoop 回退入口、OpenAI-compatible 适配器与确定性 Mock |
 | 受控工具 | 白名单注册、参数校验、有界执行、工具调用关联与协作取消 |
 | 日志解析 | C++20 CLI 解析受支持格式，Python Adapter 校验版本化 JSON 并生成可追溯日志 Evidence |
 | 证据报告 | 来源、观测时间、位置、版本、内容哈希、运行内引用校验与历史快照 |
@@ -161,37 +173,40 @@ $env:EVIDENCEOPS_RUN_TIMEOUT_SECONDS='180'
 ## 系统架构
 
 ```mermaid
-flowchart TD
-    Browser["网页控制台：Next.js / React"] --> Proxy["同源 API 代理 / AI SDK SSE 适配"]
-    Proxy --> Install["安装与存储管理"]
-    Install --> API["FastAPI 诊断 API"]
-    Client["HTTP / SSE 客户端"] --> API
-    API --> Service["Diagnosis Service"]
-    Service --> Loop["Agent Loop"]
-    Loop --> Context["Context Assembler / Token Ledger"]
-    Context --> Gateway["LLM Gateway"]
-    Gateway --> Provider["Mock / OpenAI-compatible 模型"]
-    Loop --> Runtime["Tool Runtime"]
-    Runtime --> Samples["样例日志 / 指标 / 配置 Connector"]
-    Runtime --> Parsed["白名单日志工具"]
-    Parsed --> Adapter["Python Adapter：资源限制与 JSON 校验"]
-    Adapter --> CLI["C++20 日志解析 CLI"]
-    CLI --> Files["服务端登记的本机日志文件"]
-    Runtime --> Knowledge["知识检索工具"]
-    Knowledge --> Corpus["关系数据库：已发布知识与向量"]
-    Samples --> Evidence["Evidence Collector"]
-    Evidence --> Loop
-    Loop --> Report["结构化草稿 / 引用校验 / 报告"]
-    Report --> Service
-    Service --> Store["SQLite / PostgreSQL：Run、证据、报告、执行记录、事件、模型快照"]
-    API --> History["历史查询与事件重放"]
-    History --> Store
-    Proxy --> Connections["模型连接管理 / 加密凭据"]
-    Connections --> Provider
-    Eval["离线评测 / CLI 审核"] --> Service
+flowchart LR
+    Browser["网页控制台"] --> Proxy["同源代理 / SSE"] --> API["FastAPI"] --> Service["DiagnosisService"]
+    Client["HTTP 客户端"] --> API
+    Service --> Workflow
+    subgraph Workflow["LangGraph · 单 Agent 阶段式工作流"]
+        Plan["tool_planning"] --> Observation["Observation 子图"] --> KnowledgeStage["Knowledge 子图"] --> Merge["Evidence Merge"] --> Report["报告生成"]
+        Plan --> Context["Context Planner"]
+        Report --> Context
+        Context --> Gateway["LLM Gateway"]
+        Gateway --> Provider["Mock / OpenAI-compatible 模型"]
+        Provider --> Plan
+        Provider --> Report
+    end
+    Runtime["ToolRuntime"] --> Connectors["日志 / 指标 / 配置"]
+    Observation --> Runtime
+    KnowledgeStage --> Runtime
+    Runtime --> Parser["Python Adapter"] --> CLI["C++20 解析 CLI"] --> Files["服务端登记日志"]
+    Runtime --> Retrieval["知识检索工具"] --> Corpus["PostgreSQL + pgvector"]
+    Connectors --> Evidence["Evidence 工厂"]
+    Parser --> Evidence
+    Retrieval --> Evidence --> Merge
+    Report --> Service --> Store[("SQLite / PostgreSQL")]
+    API --> History["历史与事件重放"] --> Store
+    Proxy --> Connections["模型连接与加密凭据"] --> Provider
+    Eval["离线评测 / 人工审核"] --> Service
+    classDef app fill:#e8f1ff,stroke:#3267a8,color:#13243a,stroke-width:1.5px
+    classDef agent fill:#e8f7f4,stroke:#188477,color:#102c2a,stroke-width:1.5px
+    classDef data fill:#fff4df,stroke:#bd8525,color:#38290f,stroke-width:1.5px
+    class Browser,Proxy,API,Service,History,Connections,Eval app
+    class Plan,Observation,KnowledgeStage,Merge,Report,Context,Gateway,Provider,Runtime agent
+    class Connectors,Parser,CLI,Files,Retrieval,Corpus,Evidence,Store data
 ```
 
-模型提出工具调用，Tool Runtime 只执行服务端已注册且通过参数校验的能力。日志文件经过 C++ CLI 解析及 Python 边界校验后才成为 Evidence；知识片段作为排障参考单独标识。应用层负责 Run 生命周期、上下文预算、取消和报告构建，基础设施层提供数据库及模型适配器。
+API 默认使用 LangGraph 编排规划、Observation、Knowledge、Evidence Merge 和报告阶段，并保留 `EVIDENCEOPS_EXECUTION_ENGINE=agent_loop` 回退入口。当前 Observation 与 Knowledge 是按计划执行工具的阶段子图，没有各自独立的推理循环，因此项目当前属于单 Agent 分阶段工作流。模型提出工具请求，ToolRuntime 只执行服务端已注册且通过校验的能力。日志经 C++ CLI 与 Python 边界校验后成为 Evidence；知识片段作为排障参考单独标识。DiagnosisService 负责 Run 生命周期、取消、终态校验和事务提交。
 
 ### 日志证据链路
 
@@ -212,7 +227,7 @@ Python Adapter 对输入大小、进程时间、stdout/stderr、事件数量和�
 
 ### 上下文窗口与 Token 预算
 
-每次模型请求前，Agent Loop 都会对当前消息历史、工具定义和响应格式进行估算，并按窗口上限、Run 剩余额度和固定输出预留规划本轮输入。默认配置为上下文窗口 `32768`、单次输出 `2048`、安全余量 `256`、单次 Run 累计预算 `32768` Token。模型连接可以按模型单独保存这些限制；每次运行会保存配置快照。
+每次模型请求前，共用的 AgentLoop 执行组件都会估算当前消息历史、工具定义和响应格式，并按窗口上限、Run 剩余额度和固定输出预留规划本轮输入。默认配置为上下文窗口 `32768`、单次输出 `2048`、安全余量 `256`、单次 Run 累计预算 `32768` Token。模型连接可以按模型单独保存这些限制；每次运行会保存配置快照。
 
 当前 `heuristic-json-v1` 是按序列化文本长度估算的启发式方法，不是供应商 tokenizer，也不构成精确容量保证。供应商返回用量时，系统记录输入、输出和总 Token，并可在评测汇总中比较估算误差；缺失或无效时会保留对应计量状态。预算规划会保留完整系统约束、当前问题、最新工具调用组及必要现场证据，按排名加入知识片段，并仅移除完整的旧工具调用组。必要内容超限时，请求在发往模型前失败并保留预算明细，不会静默截断或丢弃必要观测。自动摘要、分块压缩和供应商 tokenizer 适配尚未实现。前端时间线展示每轮估算值、输出预留值及可用的供应商用量；SSE 传输执行事件，不流式输出模型 Token。
 
@@ -486,7 +501,7 @@ npx.cmd --yes --package @playwright/cli playwright-cli -s=evidenceops open http:
 
 ## 贡献约定
 
-领域规则与模型/数据库适配器及前端传输层分离。修改附带相关失败路径测试，并同步中英文接口与配置说明。不提交凭据、本机数据库或生成的评测结果。Python 依赖清单固定直接依赖，前端安装使用 `package-lock.json`。开发环境搭建、测试命令与 PR 检查清单见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+领域规则与模型/数据库适配器及前端传输层分离。修改附带相关失败路径测试，并同步中英文接口与配置说明。不提交凭据、本机数据库、个人文件或临时评测输出；有意保留并可追溯的评测基线应注明题集与范围。Python 依赖清单固定直接依赖，前端安装使用 `package-lock.json`。开发环境搭建、测试命令与 PR 检查清单见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 安全
 
