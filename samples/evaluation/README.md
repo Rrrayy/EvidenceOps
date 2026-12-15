@@ -1,30 +1,70 @@
-# Eval CLI 人工审核
+# EvidenceOps 诊断评测
 
-在项目根目录的 PowerShell 中执行。审核命令只读取已有结果，不调用模型或数据库。
+在项目根目录的 PowerShell 中执行。确定性规则评测、检索指标和人工语义审核分别记录，避免把不同问题合成一个通过率。人工语义审核流程的完整设计见[Human Semantic Review v1](../../docs/evaluation-human-review-v1.md)。
+
+## 运行自动评测
+
+Mock 模式不调用外部模型，适合验证工具轨迹和评测器行为：
 
 ```powershell
 $env:PYTHONPATH=(Join-Path $PWD.Path 'src')
-.\.venv\Scripts\python.exe -X utf8 -m evidenceops.evaluation --mode mock --output eval_result_20_mock.json
-.\.venv\Scripts\python.exe -X utf8 -m evidenceops.evaluation review eval_result_20_mock.json
+.\.venv\Scripts\python.exe -X utf8 -m evidenceops.evaluation --mode mock --output eval_mock.json
 ```
 
-`--output` 由 Python 直接以 UTF-8 保存 JSON，避免 Windows PowerShell 管道把中文错误解码、破坏字符串引号。不传该参数时仍输出完整 JSON 到 stdout。新示例使用新文件名，旧的三案例审核结果可以保留；重跑同一输出路径会替换该文件，包括之前的审核状态。
+`--output` 由 Python 以 UTF-8 保存 JSON。每次实验建议使用新的输出文件名，保留已有结果用于复核和对照。
 
-每条 pending 案例按“案例编号 → 诊断请求 → 模型根因 → 编号建议与证据ID → 证据局限 → 规则检查 → 审核标准”分段显示。失败案例展示状态、错误码和错误说明。段落按终端宽度折行（最多100列），中文按双列估算；终端字体对特殊Unicode字符的宽度处理可能有差异。输入 `y` 表示符合全部审核标准，`n` 表示不符合，再输入可留空的 comment。
+真实模型评测需要在当前 PowerShell 会话配置供应商地址、模型名和密钥，再显式使用 `--mode real`。每题可能包含多轮模型请求并产生费用。不要把 API Key 写入命令行、评测文件或版本库。
 
-每完成一条审核，原文件的 `semantic_review.status`、`comment` 和 `summary` 都会更新。Ctrl+C 中断后重新执行同一命令，只继续 pending 案例；当前尚未输入完 comment 的案例保持 pending。已审核案例默认不重复询问。
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m evidenceops.evaluation --mode real --output eval_real.json
+```
 
-三项指标的分母都是全部案例数量：
+## 冻结并审核语义批次
 
-| 指标 | 分子 |
+先绑定真实运行结果、案例和参考标准，再开始人工审核。冻结命令会创建新批次文件，并拒绝覆盖已有文件：
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m evidenceops.evaluation review-freeze `
+  eval_real.json --cases samples/evaluation/cases.json `
+  --references samples/evaluation/semantic_references.json --output eval_review_batch.json
+.\.venv\Scripts\python.exe -X utf8 -m evidenceops.evaluation review `
+  eval_review_batch.json --reviewer reviewer-a
+```
+
+评审按 Claim 判断根因和每条建议，逐条评价引用 Evidence 与 Claim 的关系，检查必需事实覆盖、报告完整性和回答行为。每项判断需要填写理由。无报告的 Run 仍用于执行评测，不进入 Claim 质量指标的分母。
+
+第二位评审使用不同标识独立审核。存在分歧时，由仲裁者显式裁决：
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m evidenceops.evaluation review `
+  eval_review_batch.json --reviewer reviewer-b
+.\.venv\Scripts\python.exe -X utf8 -m evidenceops.evaluation review `
+  eval_review_batch.json --reviewer reviewer-lead --role adjudicator
+```
+
+也可导出 JSON 模板交由评审者填写，再导入并校验批次、Run、Claim、Evidence、引用可见性和审核理由：
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m evidenceops.evaluation review-template `
+  eval_review_batch.json --reviewer reviewer-a --output review-a.json
+.\.venv\Scripts\python.exe -X utf8 -m evidenceops.evaluation review-import `
+  eval_review_batch.json review-a.json
+```
+
+`Ctrl+C` 中断交互审核后，可用原命令继续。每个已完成案例会先保存。不要同时启动多个进程修改同一评测文件。
+
+## 指标与解释
+
+| 指标 | 表示什么 |
 | --- | --- |
-| rule_pass_rate | rule_passed=true 的案例数量 |
-| semantic_pass_rate | semantic_review.status=passed 的案例数量 |
-| final_pass_rate | 规则通过且人工审核通过的案例数量 |
+| `rule_pass_rate` | 自动规则通过比例，覆盖工具、参数、Evidence 身份、引用和其他契约 |
+| `root_cause_support_rate` | 根因 Claim 获得完全支持判断的比例 |
+| `recommendation_evidence_support_rate` | 建议 Claim 获得完全支持判断的比例 |
+| `required_fact_coverage_rate` | 适用必需事实被回答覆盖的比例 |
+| `evidence_insufficient_correct_refusal_rate` | 资料不足案例中，回答行为符合标准的比例 |
+| pending / disputed | 尚未完成审核或仍有评审分歧的数量 |
 
-pending 不计为通过，另用 semantic_review_pending 显示未审核数量。例如三个案例分别为“规则通过/人工通过”“规则通过/人工失败”“规则失败/人工通过”，三项通过率为 2/3、2/3、1/3。预期失败案例按自己的审核标准判断，不因没有根因报告就自动失败。
-
-规则全部通过不代表诊断语义正确，Mock 人工审核通过也不代表真实模型质量。只有审核了真实模型生成的报告，才有对应的人工语义评价结果。
+规则通过不代表报告语义正确。Mock 结果反映工程契约行为，不能代表真实模型质量。单人审核不提供评审一致性结论；分歧案例在仲裁前不计入语义质量率。
 
 ## 20个案例的覆盖范围
 
@@ -57,19 +97,14 @@ pending 不计为通过，另用 semantic_review_pending 显示未审核数量�
 
 `evidence_checks` 额外核对证据摘要中的数量、截断状态与配置版本，避免只检查工具名就算通过。空指标案例的工具执行记录是 succeeded，但 Run 为 failed，外层错误码是 `EVIDENCE_COLLECTION_FAILED`，内层原因是 `NO_METRIC_SAMPLES`；用 `expected_failure_stage=collection` 和 `expected_error_detail_code` 区分失败阶段，不要求成功查询工具伪装成失败。
 
-Mock最终答案根据工具实际返回的数量、采样及配置生成模板摘要，不再对零匹配、正常采样等情况统一输出“超时与饱和同期出现”。Mock仍不是诊断能力的评测对象，语义状态保持pending，须由审核者决定。
+Mock 最终答案根据工具实际返回的数量、采样及配置生成模板摘要。它用于验证工程契约，不代表模型理解了输入或具备诊断能力。语义质量对照应使用真实模型结果，并按冻结批次流程审核。
 
-## 运行真实模型
+## 运行边界
 
-先在当前PowerShell设置 `EVIDENCEOPS_MODEL_BASE_URL`、`EVIDENCEOPS_MODEL_API_KEY` 和 `EVIDENCEOPS_MODEL_NAME`，再执行：
+20 个案例依次运行，每题可能调用多轮模型并产生供应商费用。异常 Run 仍进入执行评测统计。模型不按案例要求调用工具、改正非法参数或额外调用时，自动评测会如实记录契约差异；需结合实际轨迹判断它是模型行为，还是 Runtime 防护缺陷。
 
-```powershell
-.\.venv\Scripts\python.exe -X utf8 -m evidenceops.evaluation --mode real --output eval_result_20_real.json
-.\.venv\Scripts\python.exe -X utf8 -m evidenceops.evaluation review eval_result_20_real.json
-```
+真实模型生成的 Evidence 可见范围随实际请求记录。历史结果若未保存完整请求，则可见性标为未知，不能根据报告引用反推模型曾经看到该证据。
 
-20个案例依次运行，每个案例可能调用多轮模型，会产生API费用；模型调用超时与轮次预算沿用当前设置。异常案例仍计入分母。真实模型若拒绝发出非法参数调用、纠正了实验参数或追加了不允许的工具，当前严格的参数边界实验会判规则失败，应检查实际记录后区分“模型没有遵循实验要求”和“Runtime校验失效”，不可混为一谈。
+评测命令在规则失败时返回非零状态，但结果文件仍会保存；交互审核的命令成功表示审核记录写入，不表示案例质量通过。固定题集上的结果适合项目内对照，不足以单独推断生产准确率。
 
-评测命令退出码：规则全部通过为0，有规则失败为1，结果写入失败为2。review成功保存返回0，不代表所有案例审核通过。三个通过率的定义与分母保持不变，样本20条单次通过也不能推出生产准确率。
-
-保存使用同目录临时文件写完后原子替换，避免写入失败截断原 JSON。如果提示权限或文件占用错误，请关闭占用程序后重试。不要同时用多个 review 进程审核同一文件；当前 CLI 不提供多审核人协作或文件锁。
+保存使用同目录临时文件写完后原子替换，避免写入失败截断原 JSON。如果提示权限或文件占用错误，请关闭占用程序后重试。CLI 支持多个评审者依次审核及仲裁，不提供实时协同界面或用于并发修改同一文件的文件锁。
