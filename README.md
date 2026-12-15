@@ -21,9 +21,9 @@
 
 **每一条诊断结论都绑定同一次 Run 内采集的证据**——来源、观测时间、位置、版本、内容哈希与归档快照——事后可对质，即使原始日志已经轮转。
 
-<p align="center"><img src="docs/assets/console-evidence-citation.png" alt="诊断报告、E01–E03 证据引用与执行轨迹同屏" width="880"/></p>
+<p align="center"><img src="docs/assets/evidenceops-console-demo.gif" alt="EvidenceOps 前端动态演示，展示工作台、模型选择、连接表单和评测页面" width="880"/></p>
 
-*报告、证据引用与执行轨迹同屏。截图使用 Mock 演示数据，结论已标注为演示输出。*
+*动态演示展示前端页面与导航，没有运行诊断或生成报告。*
 
 EvidenceOps 是面向软件运行故障的本机诊断工作台。Agent 通过受限的只读工具查询日志、指标、配置和排障资料，将本次 Run 中收集的 Evidence 与诊断建议关联起来。网页控制台提供运行跟踪、证据检查、模型连接管理和历史回查。
 
@@ -92,6 +92,15 @@ pwsh -File scripts/start_installed.ps1
 ```
 
 打开 [EvidenceOps](http://127.0.0.1:3013)。启动脚本运行 8014 安装版 API 与 3013 网页，统一数据目录和服务端管理令牌。全新安装默认使用 SQLite 与 Mock；首次设置检查存储、模型配置，并明确当前数据源为样例。
+
+### 第一次使用
+
+首次进入会打开设置向导，帮助检查诊断存储、模型连接和当前数据来源。它是基础配置引导，不是覆盖所有功能的交互式产品教程。
+
+1. 在“设置 → 模型连接”添加并验证自己的模型；也可以先用 Mock 查看带有演示标识的固定样例报告。
+2. 在诊断工作台输入故障现象，选择已配置的模型并开始诊断。
+3. 查看执行时间线、Evidence 引用及报告。输入框中的文本仅作为问题描述，不会自动读取或上传本机日志和手册。
+4. 如需用公司手册做知识检索，请先阅读下方“知识检索与公司文档”。当前没有网页端的手册上传、知识库管理和发布界面。
 
 依赖与构建准备好后，日常启动只需在仓库根目录执行：
 
@@ -235,11 +244,13 @@ Python Adapter 对输入大小、进程时间、stdout/stderr、事件数量和�
 
 可见证据 ID 的审计目前覆盖已绑定证据投影的知识检索和解析日志结果。普通 `query_service_logs`、`query_service_metrics`、`query_service_config` 结果仍进入模型工具历史，但尚未绑定对应审计投影，因此其可见 ID 记录可能为空；空记录不能解释为模型未收到工具数据。终态事务提交前进程崩溃，内存中收集的上下文审计可能丢失。
 
-### 知识组件
+### 知识检索与公司文档
 
 知识层将参考资料与故障观测分开处理。逻辑文档拥有按内容生成身份的版本；同一版本可以有多套绑定切分算法和配置的片段集合。片段保留原文范围、标题路径和内容哈希。本地加载必须明确指定知识用途，只读取配置目录和字节限制内的 UTF-8 Markdown/TXT。
 
 SQLAlchemy 仓储保存文档、不可变版本、切分集合、编码配置和向量。每份文档的发布指针必须选择一个 ChunkSet，并可选关联完整且 ready 的 EmbeddingSet。BM25 和关键词检索直接读取已发布文本，不需要向量或 Embedding 凭据；cosine 与混合检索需要匹配该 ChunkSet 的向量集合。PostgreSQL 将 Embedding 保存为 pgvector 原生向量列，数据库执行 cosine 查询；按向量维度与编码配置指纹隔离的 HNSW 索引提供近似检索。旧 JSON 向量在迁移后保留作精确对照与回滚数据。发布在短事务中校验整个指针，Embedding 构建失败不会切换旧发布。摄取、构建、发布通过内部 CLI 操作，没有知识管理 HTTP 接口或工作台操作入口。
+
+**公司手册接入现状：后端具备受控的文档摄取和检索流程，前端尚未实现上传、文档管理、重建和发布界面。** 目前可处理 UTF-8 编码的 `.md` 和 `.txt`，单文档上限为 2 MiB；内部 CLI 通过 JSON 清单读取文档目录，最多配置 16 份文档。CLI 直接使用 `POSTGRES_*` 环境变量连接 PostgreSQL，与安装版默认使用的 SQLite 数据目录不是同一条管理入口，因此还不能作为客户在网页中自助导入公司手册的完整流程。公司资料不要提交到 Git。要面向客户开放，需要补齐本机数据目录隔离的摄取接口、页面操作和进度/失败反馈。
 
 独立的 OpenAI 兼容 Embedding 适配器支持真实编码。显式启用 `search_knowledge` 后，Agent 可检索服务端配置的至多 16 份文档白名单；BM25/关键词直接查发布文本，cosine/混合模式校验编码配置并只编码一次查询，各路共享候选预算并统一排序。每个片段在下一轮模型请求前绑定独立 Evidence ID。本次可见正文、哈希、来源版本、片段身份、分数和检索配置身份一起归档，并进入诊断及历史响应，失败 Run 同样保留。零命中不生成 Evidence；检索故障沿用终止诊断的工具失败策略。默认 Mock 场景不会自动调用知识工具。
 
@@ -288,7 +299,7 @@ python -m evidenceops.application.knowledge_corpus_cli evaluate samples/knowledg
 
 ## 网页控制台
 
-前端采用 Next.js 16 App Router、React 19、TypeScript、AI SDK 6、assistant-ui、Radix Dialog 与 Tailwind CSS 4。五个页面使用石墨色侧栏、中性工作区、紧凑表单，以及对应真实结果的状态色。
+前端采用 Next.js 16 App Router、React 19、TypeScript、AI SDK 6、assistant-ui、Radix Dialog 与 Tailwind CSS 4。五个页面共用石墨色导航和中性工作区，按诊断、档案、配置和评测任务呈现内容，状态色只表示实际运行结果。
 
 | 页面 | 职责 |
 | --- | --- |
@@ -316,6 +327,7 @@ python -m evidenceops.application.knowledge_corpus_cli evaluate samples/knowledg
 | `frontend/src/lib/` | 类型契约、事件解析、运行状态、证据编号和接口请求 |
 | `frontend/src/app/api/diagnosis/` | AI SDK 消息与后端 SSE 的适配 |
 | `frontend/src/app/api/backend/` | 固定目标、路由白名单和维护令牌转发 |
+| `frontend/src/app/layout.tsx`、`frontend/src/app/redesign.css` | 页面外壳、导航、设计令牌和响应式样式 |
 | `frontend/src/app/globals.css` | 样式、状态、焦点和响应式布局 |
 | `frontend/tests/` | 单元测试、隔离后端与 Playwright CLI 场景 |
 
@@ -329,6 +341,8 @@ npm.cmd run dev
 ```
 
 开发网页默认端口为 3000；`npm.cmd run start -- --port 3013` 可指定生产端口。单独启动安装版前后端时，两端必须使用同一 `EVIDENCEOPS_DATA_DIR`，Next.js 服务端从中读取管理令牌。完整应用优先使用根目录启动脚本，避免配置不一致。
+
+首次设置向导检查存储、模型与样例数据来源，完成后进入工作台。当前没有覆盖诊断、日志接入和知识库管理的交互式产品教程。公司手册不能从网页上传或选择；知识文档接入现状见下方“知识检索与公司文档”。
 
 ## 数据与存储
 

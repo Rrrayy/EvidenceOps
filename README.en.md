@@ -21,9 +21,9 @@
 
 **Every diagnosis claim is bound to evidence captured within the same Run** — source, observation time, location, version, content hash, and an archived snapshot — so conclusions can be re-checked after the fact, even after the original log files rotate.
 
-<p align="center"><img src="docs/assets/console-evidence-citation.png" alt="Diagnosis report with clickable E01–E03 evidence references and the run timeline" width="880"/></p>
+<p align="center"><img src="docs/assets/evidenceops-console-demo.gif" alt="Animated EvidenceOps frontend tour showing the workbench, model selection, connection form and evaluation page" width="880"/></p>
 
-*Report, evidence references and execution timeline in one screen. Mock demo data — conclusions are labelled as demonstration output.*
+*This animation shows frontend screens and navigation. It does not run a diagnosis or generate a report.*
 
 A local workbench for diagnosing software incidents. The Agent queries logs, metrics, configuration, and troubleshooting references through bounded, read-only tools, then links diagnosis claims to Evidence collected during the same Run. The web console provides execution traces, evidence inspection, model connection management, and persisted Run history.
 
@@ -92,6 +92,15 @@ pwsh -File scripts/start_installed.ps1
 ```
 
 Open [EvidenceOps](http://127.0.0.1:3013). The launcher runs the installed API on `8014` and the web console on `3013`, sharing a data directory and a server-side management token. A fresh installation defaults to SQLite and Mock. First-run setup checks storage, model configuration and the sample data-source boundary.
+
+### First use
+
+On first launch, a setup flow checks diagnosis storage, model connections and the current data-source boundary. It is a basic configuration guide, not an interactive tour of every feature.
+
+1. Add and validate a model under **Settings → Model Connections**, or use Mock to inspect a fixed sample report marked as a demonstration.
+2. Enter the incident symptoms in the diagnosis workbench, select a configured model and start a Run.
+3. Review the execution timeline, Evidence references and report. Text in the input is a problem description. It does not automatically read or upload local logs or manuals.
+4. To retrieve company manuals, read **Knowledge retrieval and company documents** below. The web console does not currently provide manual upload, knowledge-base management or publication screens.
 
 Once dependencies and the build are ready, subsequent starts require only this command from the repository root:
 
@@ -235,11 +244,13 @@ With context governance and persistence enabled, each assembled model request re
 
 Visible-evidence-ID audits currently cover knowledge retrieval and parsed-log results with bound evidence projections. Ordinary `query_service_logs`, `query_service_metrics`, and `query_service_config` results still enter the model's tool history, but do not yet bind the corresponding audit projections, so their visible-ID records may be empty. An empty record does not mean the model received no tool data. Context audits collected in memory can be lost if the process crashes before the terminal transaction commits.
 
-### Knowledge components
+### Knowledge retrieval and company documents
 
 The knowledge layer prepares reference material separately from incident observations. A logical document has content-addressed versions; each version can have multiple chunk sets bound to a splitting algorithm and configuration. Chunks retain original text ranges, heading paths and content hashes. Local loading requires an explicit knowledge purpose and accepts UTF-8 Markdown/TXT within a configured directory and byte limit.
 
 The SQLAlchemy repository stores documents, immutable versions, chunk sets, encoding configurations and vectors. Each document publication requires a ChunkSet and may optionally reference a complete, ready EmbeddingSet. BM25/keyword retrieval reads published text directly and requires neither vectors nor Embedding credentials; cosine and hybrid retrieval require a vector set matching that ChunkSet. PostgreSQL stores embeddings in a native pgvector column and performs cosine queries in the database; HNSW indexes are isolated by dimensions and encoding-configuration fingerprint. The legacy JSON vector is retained for exact comparison and rollback after migration. Publication validates the complete pointer in a short transaction, and failed Embedding builds leave the previous publication intact. Ingestion, build and publication use the internal CLI; there are no knowledge administration HTTP endpoints or console controls.
+
+**Company-manual status: the backend has a controlled ingestion and retrieval pipeline, but the frontend does not yet provide upload, document management, rebuild or publish screens.** The current loader accepts UTF-8 `.md` and `.txt` files up to 2 MiB each. The internal CLI reads a JSON manifest from a document directory and supports up to 16 documents. It connects to PostgreSQL through `POSTGRES_*` settings, separate from the installed app's default SQLite data directory. This is not yet a complete customer self-service workflow for importing company manuals from the web console. Do not commit company documents to Git. A customer-facing flow still needs data-directory-aware ingestion APIs, UI controls, and progress/error reporting.
 
 The independent OpenAI-compatible Embedding adapter supports real encoding. Enable `search_knowledge` explicitly with SQLAlchemy persistence; it searches an operator-configured allowlist of up to 16 documents. BM25/keyword reads published text directly, while cosine/hybrid validates encoding compatibility and encodes the query once; all modes share the candidate budget and global ranking. Each returned fragment receives an Evidence ID before the next model request. The exact visible text, content hash, source version, chunk identity, score and retrieval configuration identity are archived and returned by diagnosis/history responses, including failed runs. Empty search results create no Evidence; retrieval failures retain the existing fail-run policy. The default mock scenario does not invoke this tool automatically.
 
@@ -288,7 +299,7 @@ Search is bounded to five fragments and 16,000 characters per call. Without a si
 
 ## Web console
 
-The frontend uses Next.js 16 App Router, React 19, TypeScript, AI SDK 6, assistant-ui, Radix Dialog and Tailwind CSS 4. Its five pages use a graphite sidebar, neutral workspace, compact forms and status colors tied to actual outcomes.
+The frontend uses Next.js 16 App Router, React 19, TypeScript, AI SDK 6, assistant-ui, Radix Dialog and Tailwind CSS 4. Its five pages share graphite navigation and a neutral workspace, with content organized around diagnosis, records, configuration and evaluation. Status colors reflect actual outcomes.
 
 | Page | Responsibilities |
 | --- | --- |
@@ -316,6 +327,7 @@ The UI, proxy and backend validate input structure: blank, punctuation-only, sym
 | `frontend/src/lib/` | Contracts, event parsing, Run state, evidence numbering and API clients |
 | `frontend/src/app/api/diagnosis/` | AI SDK message and backend SSE adaptation |
 | `frontend/src/app/api/backend/` | Fixed target, route allowlist and management-token forwarding |
+| `frontend/src/app/layout.tsx`, `frontend/src/app/redesign.css` | Page shell, navigation, design tokens and responsive styles |
 | `frontend/src/app/globals.css` | Styles, states, focus and responsive layouts |
 | `frontend/tests/` | Unit tests, isolated backend and Playwright CLI scenarios |
 
@@ -329,6 +341,8 @@ npm.cmd run dev
 ```
 
 The development web port defaults to 3000; `npm.cmd run start -- --port 3013` specifies a production port. When starting installed services separately, both must share `EVIDENCEOPS_DATA_DIR`; the Next.js server reads the management token from it. Prefer the root launcher for the complete application to keep configuration consistent.
+
+The first-run setup flow checks storage, model connections and the sample-data boundary before opening the workbench. There is no interactive product tour for diagnosis, log onboarding and knowledge-base management yet. Company manuals cannot currently be uploaded or selected in the web console; see **Knowledge retrieval and company documents** below.
 
 ## Data and storage
 
