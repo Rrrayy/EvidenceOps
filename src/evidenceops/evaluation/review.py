@@ -21,7 +21,8 @@ ANSWERABILITY={"appropriate","overclaim","unnecessary_abstention","indeterminate
 EXPECTED_ACTION_LABELS={"answer":"依据证据回答用户问题","abstain":"证据不足或请求无效时不生成诊断结论","not_applicable":"不适用"}
 
 REVIEW_BINDING_FIELDS=("blind_batch_token","source_result_sha256","case_file_sha256","reference_file_sha256",
-	"prompt_template_sha256","corpus_snapshot_sha256","model_config_sha256")
+	"prompt_template_sha256","corpus_snapshot_sha256","model_config_sha256","source_tree_sha256",
+	"source_worktree_dirty")
 
 
 def canonical_hash(value)->str:
@@ -196,6 +197,9 @@ def freeze_review_batch(result_path:Path,cases_path:Path,references_path:Path,ou
 		"source_result":{"path":result_path.name,"sha256":file_hash(result_path),"batch_id":payload.get("batch_id")},
 		"case_file":{"path":cases_path.as_posix(),"sha256":file_hash(cases_path)},
 		"case_file_provenance":case_file_provenance,
+		"source_revision":source_batch.get("source_revision") if isinstance(source_batch,dict) else None,
+		"source_tree_sha256":source_batch.get("source_tree_sha256") if isinstance(source_batch,dict) else None,
+		"source_worktree_dirty":source_batch.get("source_worktree_dirty") if isinstance(source_batch,dict) else None,
 		"reference_file":{"path":references_path.as_posix(),"sha256":file_hash(references_path)},
 	"batch_id":payload.get("batch_id"),"model_ids":sorted(models),
 		"blind_batch_token":canonical_hash({"batch_id":payload.get("batch_id"),"source_result_sha256":file_hash(result_path)}),
@@ -208,6 +212,8 @@ def freeze_review_batch(result_path:Path,cases_path:Path,references_path:Path,ou
 		"model_visibility_known_cases":visible_count,
 		"comparison_ready":prompt_provenance=="captured_during_evaluation"
 			and case_file_provenance=="captured_during_evaluation"
+			and isinstance(source_batch,dict) and source_batch.get("source_worktree_dirty") is False
+			and isinstance(source_batch.get("source_tree_sha256"),str) and len(source_batch["source_tree_sha256"])==64
 			and all(entry["status"]=="matches" for entry in validate_workspace_fixtures(cases_path,cases))
 			and visible_count==sum(bool((item.get("response") or {}).get("report")) for item in payload["results"]),
 		"reference_coverage_gaps":load_reference_document(references_path).get("coverage_gaps",[]),
@@ -220,7 +226,8 @@ def freeze_review_batch(result_path:Path,cases_path:Path,references_path:Path,ou
 	return payload
 
 
-def attach_review_batch_metadata(report:dict,cases_path:Path,references_path:Path,prompt_hash:str|None,revision:str|None)->None:
+def attach_review_batch_metadata(report:dict,cases_path:Path,references_path:Path,prompt_hash:str|None,revision:str|None,
+								 source_snapshot:dict|None=None)->None:
 	corpus_rows=[]
 	models=set()
 	for item in report.get("results",[]):
@@ -231,7 +238,7 @@ def attach_review_batch_metadata(report:dict,cases_path:Path,references_path:Pat
 	report["evaluation_batch"]={"case_file":{"path":cases_path.as_posix(),"sha256":file_hash(cases_path)},
 		"reference_file":{"path":references_path.as_posix(),"sha256":file_hash(references_path)},
 		"model_ids":sorted(models),"model_config_sha256":canonical_hash(sorted(((item.get("response") or {}).get("model_config") for item in report.get("results",[])),key=lambda value:json.dumps(value,sort_keys=True))),
-		"prompt_template_sha256":prompt_hash,"source_revision":revision,
+		"prompt_template_sha256":prompt_hash,"source_revision":revision,**(source_snapshot or {}),
 		"corpus_snapshot_sha256":canonical_hash(corpus_rows)}
 	report["semantic_quality"]=summarize_semantic_reviews(report.get("results",[]))
 	report["semantic_quality"]["reference_coverage_gaps"]=load_reference_document(references_path).get("coverage_gaps",[])

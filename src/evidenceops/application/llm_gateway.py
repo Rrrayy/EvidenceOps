@@ -5,10 +5,11 @@ from evidenceops.application.run_budget import RunBudgetExceeded
 from evidenceops.application.model_protocol import ModelCallResult,ModelProvider,ModelProviderError,ModelRequest
 
 class ModelGatewayError(RuntimeError):
-	def __init__(self,error_code:str,error_message:str)->None:
+	def __init__(self,error_code:str,error_message:str,error_detail_code:str|None=None)->None:
 		super().__init__(error_message)
 		self.error_code=error_code
 		self.error_message=error_message
+		self.error_detail_code=error_detail_code
 
 
 class LLMGateway:
@@ -36,7 +37,7 @@ class LLMGateway:
 		except ConnectionError as error:
 			raise ModelGatewayError("MODEL_NETWORK_ERROR","模型网络请求失败") from error
 		except Exception as error:
-			raise ModelGatewayError("MODEL_EXECUTION_FAILED","模型调用失败") from error
+			raise ModelGatewayError("MODEL_EXECUTION_FAILED","模型调用失败",type(error).__name__) from error
 
 		latency_ms=(time.perf_counter()-start_time)*1000
 

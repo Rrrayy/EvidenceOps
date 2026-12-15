@@ -166,9 +166,10 @@ def test_sqlite_archive_import_to_postgres(tmp_path,monkeypatch):
 	settings=DatabaseSettings.from_environment();administrator=create_database_engine(settings);target=create_database_engine(settings);schema="evidenceops_archive_test_"+uuid4().hex # 不操作 public 客户表。
 	try:
 		with administrator.begin() as connection: connection.execute(text('CREATE SCHEMA "'+schema+'"'))
+		target=target.execution_options(schema_translate_map={None:schema})
 		@event.listens_for(target,"connect")
 		def set_schema(connection,record):
-			with connection.cursor() as cursor: cursor.execute('SET search_path TO "'+schema+'"')
+			with connection.cursor() as cursor: cursor.execute('SET search_path TO "'+schema+'",public')
 			connection.commit()
 		Base.metadata.create_all(target);import_tables(target,archive["payload"])
 		with target.begin() as connection:

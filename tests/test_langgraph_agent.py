@@ -2,9 +2,10 @@ import json
 from time import sleep
 
 from evidenceops.application.agent_diagnosis_factory import build_agent_diagnosis_assembly
-from evidenceops.application.model_protocol import StructuredFinalAnswer,ToolCall
+from evidenceops.application.model_protocol import StructuredFinalAnswer,ToolCall,ToolCallBatch
 from evidenceops.application.agent_collection_result import AgentCollectionError
 from evidenceops.application.token_budget import ContextConfig
+from evidenceops.connectors.knowledge_search import build_knowledge_search_tool
 from evidenceops.domain.diagnosis_run import DiagnosisRun
 from evidenceops.infrastructure.providers.mock_provider import MockProvider
 from evidenceops.mocks.thread_pool import build_thread_pool_tool
@@ -79,6 +80,25 @@ def test_langgraph_preserves_tool_failure_code()->None:
 		assembly.close()
 
 
+def test_langgraph_skips_knowledge_after_observation_failure()->None:
+	search_calls=[]
+	tool=build_knowledge_search_tool(lambda query,**options:search_calls.append(query) or ())
+	provider=MockProvider((ToolCallBatch((ToolCall("call-invalid","missing_tool",{}),
+		ToolCall("call-knowledge","search_knowledge",{"query":"RPC timeout"}))),))
+	assembly=build_agent_diagnosis_assembly(provider,"mock",(tool,),"order-service",execution_engine="langgraph")
+	try:
+		try:
+			assembly.evidence_collector.collect(DiagnosisRun("run-branch-failure","request-branch-failure","检查RPC超时"))
+		except AgentCollectionError as error:
+			assert error.error_code=="UNKNOWN_TOOL"
+		else:
+			raise AssertionError("现场工具失败后应终止当前执行批次")
+	finally:
+		assembly.close()
+
+	assert search_calls==[]
+
+
 def test_langgraph_uses_existing_run_terminal_and_event_contract()->None:
 	events=[]
 	def answer(request):
@@ -96,6 +116,8 @@ def test_langgraph_uses_existing_run_terminal_and_event_contract()->None:
 
 	assert result.run.status.value=="succeeded"
 	assert result.report is not None
+	assert result.model_config["prompt_contract"]["execution_engine"]=="langgraph"
+	assert len(result.model_config["prompt_contract"]["tool_schema_sha256"])==64
 	assert events[-1]["event"]=="run_completed"
 	assert [item["sequence"] for item in events]==list(range(1,len(events)+1))
 

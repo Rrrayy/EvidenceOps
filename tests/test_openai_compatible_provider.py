@@ -198,6 +198,21 @@ def test_provider_converts_http_error(status_code:int,error_code:str)->None:
 	assert error_info.value.error_code==error_code
 
 
+def test_provider_http_error_does_not_expose_upstream_body()->None:
+	response=FakeResponse(500,{})
+	response.text="password=upstream-secret C:\\private\\provider-config.json"
+	client=FakeClient(response)
+
+	with pytest.raises(ModelProviderError) as error_info:
+		build_provider(client).complete(build_request())
+
+	message=str(error_info.value)
+	assert error_info.value.error_code=="MODEL_SERVER_ERROR"
+	assert "HTTP状态码：500" in message
+	assert "upstream-secret" not in message
+	assert "provider-config.json" not in message
+
+
 def test_provider_rejects_invalid_json()->None:
 	client=FakeClient(InvalidJsonResponse())
 

@@ -2,7 +2,7 @@
 import os
 
 from evidenceops.application.agent_diagnosis_factory import AgentDiagnosisAssembly,build_agent_diagnosis_assembly
-from evidenceops.application.model_protocol import ModelRequest,StructuredFinalAnswer,ToolCall
+from evidenceops.application.model_protocol import ModelRequest,StructuredFinalAnswer,ToolCall,ToolCallBatch
 from evidenceops.api.agent_diagnosis import create_app
 from evidenceops.connectors.local_config import build_local_config_tool
 from evidenceops.connectors.local_log import build_local_log_tool
@@ -69,6 +69,7 @@ def build_database_persistence()->SqlAlchemyDiagnosisPersistence|None:
 
 def build_agent_app(diagnosis_persistence=_UNSET,connection_store=None)->object:
 	provider=DiagnosisMockProvider((
+		ToolCallBatch((
 		ToolCall(
 			"call-log-001",
 			"query_service_logs",
@@ -101,6 +102,7 @@ def build_agent_app(diagnosis_persistence=_UNSET,connection_store=None)->object:
 				"at_time":"2026-10-05T10:02:00+08:00",
 			},
 		),
+		)),
 		build_final_answer,
 	))
 

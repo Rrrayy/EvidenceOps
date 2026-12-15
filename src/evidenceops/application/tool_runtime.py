@@ -3,6 +3,7 @@ from concurrent.futures import TimeoutError as FutureTimeout
 from collections.abc import Callable
 from dataclasses import dataclass,field,replace
 from datetime import datetime,timezone
+import logging
 from threading import Lock
 from time import perf_counter
 from typing import Any
@@ -14,6 +15,19 @@ from evidenceops.application.execution_record import ExecutionRecord
 from evidenceops.application.run_events import RunEvents
 from evidenceops.application.run_budget import RunBudget,RunBudgetExceeded
 from evidenceops.application.run_control import RunCancelled,RunControl
+
+
+TOOL_ERROR_MESSAGES={
+	"RUN_CANCELLED":"诊断已取消",
+	"RUN_TIMEOUT":"诊断整体执行预算已耗尽",
+	"INVALID_ARGUMENTS":"工具参数无效",
+	"UNKNOWN_SERVICE":"请求的数据源不可用",
+	"TOOL_SOURCE_UNAVAILABLE":"只读数据源暂时不可用",
+	"ACCESS_DENIED":"工具数据源拒绝访问",
+	"TOOL_SOURCE_NOT_FOUND":"工具数据源未找到",
+	"TOOL_TIMEOUT":"只读工具执行超时",
+	"TOOL_EXECUTION_FAILED":"只读工具执行失败",
+}
 
 
 @dataclass(frozen=True,slots=True)
@@ -112,12 +126,14 @@ class ToolRuntime:
 		timing_lock=Lock()
 		try:
 			result=self._execute(tool_name,arguments,tool_call_id,handler_times,timing_lock,budget,control)
-		except RunCancelled as error:
-			result=ToolResult(tool_name,False,error_code="RUN_CANCELLED",error_message=str(error),tool_call_id=tool_call_id)
-		except RunBudgetExceeded as error:
-			result=ToolResult(tool_name,False,error_code="RUN_TIMEOUT",error_message=str(error),tool_call_id=tool_call_id)
+		except RunCancelled:
+			result=ToolResult(tool_name,False,error_code="RUN_CANCELLED",error_message=self._safe_error_message("RUN_CANCELLED"),tool_call_id=tool_call_id)
+		except RunBudgetExceeded:
+			result=ToolResult(tool_name,False,error_code="RUN_TIMEOUT",error_message=self._safe_error_message("RUN_TIMEOUT"),tool_call_id=tool_call_id)
 		except Exception as error:
-			result=ToolResult(tool_name,False,error_code="TOOL_EXECUTION_FAILED",error_message=str(error),tool_call_id=tool_call_id)
+			self._log_failure(tool_name,error)
+			result=ToolResult(tool_name,False,error_code="TOOL_EXECUTION_FAILED",
+				error_message=self._safe_error_message("TOOL_EXECUTION_FAILED"),tool_call_id=tool_call_id)
 		finished_at=datetime.now(timezone.utc)
 		with timing_lock:
 			times=dict(handler_times)
@@ -181,12 +197,12 @@ class ToolRuntime:
 
 		try:
 			normalized_arguments=tool.validate_arguments(arguments)
-		except ValueError as error:
+		except (TypeError,ValueError) as error:
 			return ToolResult(
 				tool_name,
 				False,
 				error_code="INVALID_ARGUMENTS",
-				error_message=str(error),
+				error_message=self._safe_argument_message(arguments,error),
 				tool_call_id=tool_call_id,
 			)
 
@@ -233,7 +249,17 @@ class ToolRuntime:
 		except (RunCancelled,RunBudgetExceeded):
 			future.cancel()
 			raise
-		except FutureTimeout:
+		except FutureTimeout as error:
+			if future.done():
+				# FutureTimeout与TimeoutError是同一类型，任务已完成表示异常来自handler。
+				self._log_failure(tool_name,error)
+				return ToolResult(
+					tool_name,
+					False,
+					error_code="TOOL_TIMEOUT",
+					error_message=self._safe_error_message("TOOL_TIMEOUT"),
+					tool_call_id=tool_call_id,
+				)
 			# 只能取消尚未开始的任务，不能强杀已经运行的 handler 线程。
 			future.cancel()
 
@@ -244,40 +270,70 @@ class ToolRuntime:
 				error_message="诊断整体执行预算已耗尽" if budget is not None and budget.remaining()<=0 else "工具执行超过时间限制",
 				tool_call_id=tool_call_id,
 			)
-		except UnknownServiceError as error:
+		except UnknownServiceError:
 			return ToolResult(
 				tool_name,
 				False,
 				error_code="UNKNOWN_SERVICE",
-				error_message=str(error),
+				error_message=self._safe_error_message("UNKNOWN_SERVICE"),
 				tool_call_id=tool_call_id,
 			)
-		except PermissionError as error:
+		except ConnectionError:
+			return ToolResult(
+				tool_name,
+				False,
+				error_code="TOOL_SOURCE_UNAVAILABLE",
+				error_message=self._safe_error_message("TOOL_SOURCE_UNAVAILABLE"),
+				tool_call_id=tool_call_id,
+			)
+		except PermissionError:
 			return ToolResult(
 				tool_name,
 				False,
 				error_code="ACCESS_DENIED",
-				error_message=str(error),
+				error_message=self._safe_error_message("ACCESS_DENIED"),
 				tool_call_id=tool_call_id,
 			)
-		except FileNotFoundError as error:
+		except FileNotFoundError:
 			return ToolResult(
 				tool_name,
 				False,
 				error_code="TOOL_SOURCE_NOT_FOUND",
-				error_message=str(error),
+				error_message=self._safe_error_message("TOOL_SOURCE_NOT_FOUND"),
 				tool_call_id=tool_call_id,
 			)
 		except Exception as error:
+			self._log_failure(tool_name,error)
 			return ToolResult(
 				tool_name,
 				False,
 				error_code="TOOL_EXECUTION_FAILED",
-				error_message=str(error),
+				error_message=self._safe_handler_message(tool_name,error),
 				tool_call_id=tool_call_id,
 			)
 
 		return ToolResult(tool_name,True,data=data,tool_call_id=tool_call_id)
+
+	@staticmethod
+	def _safe_error_message(error_code:str)->str:
+		return TOOL_ERROR_MESSAGES.get(error_code,"工具执行失败")
+
+	def _safe_argument_message(self,arguments:dict[str,Any],error:Exception)->str:
+		message=str(error)
+		for field in ("start_time","end_time","at_time"):
+			if field in arguments and message.startswith(f"{field}时间格式无效"):
+				return f"{field}时间格式无效"
+		return self._safe_error_message("INVALID_ARGUMENTS")
+
+	def _safe_handler_message(self,tool_name:str,error:Exception)->str:
+		if tool_name=="query_service_config" and str(error)=="查询时刻存在多个生效配置版本，拒绝选择歧义结果":
+			return "查询时刻存在多个生效配置版本，拒绝选择歧义结果"
+		return self._safe_error_message("TOOL_EXECUTION_FAILED")
+
+	def _log_failure(self,tool_name:str,error:Exception)->None:
+		# 外部错误正文可能包含路径、凭据或上游响应，只记录异常类型。
+		logging.getLogger(__name__).warning("Tool execution failed, tool_name=%s, exception_type=%s",
+			tool_name,type(error).__name__)
 
 	def execute_many(self,calls:tuple[ToolCall,...],events:RunEvents|None=None,model_round:int|None=None,
 		budget:RunBudget|None=None,control:RunControl|None=None)->tuple[ToolResult,...]:

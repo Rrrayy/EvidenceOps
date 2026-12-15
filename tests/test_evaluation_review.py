@@ -194,6 +194,7 @@ class EvaluationReviewTests(unittest.TestCase):
 			"visible_evidence_snapshots":{"run-semantic-log":"日志记录了数据库连接超时。"}}]
 		self.payload.pop("review_batch")
 		self.payload["evaluation_batch"]={"prompt_template_sha256":"prompt-hash",
+			"source_tree_sha256":"a"*64,"source_worktree_dirty":False,
 			"case_file":{"sha256":sha256(cases_path.read_bytes()).hexdigest()}}
 		self.payload["results"][0]["semantic_review"].pop("batch_binding")
 		save_result(self.path,self.payload)

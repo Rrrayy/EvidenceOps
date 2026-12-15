@@ -8,6 +8,7 @@ from evidenceops.application.diagnosis_service import DiagnosisService
 from evidenceops.application.diagnosis_persistence import DiagnosisPersistence
 from evidenceops.application.llm_gateway import LLMGateway
 from evidenceops.application.model_protocol import ModelProvider
+from evidenceops.application.prompt_contract import build_prompt_contract_snapshot
 from evidenceops.application.tool_evidence_collector import ToolEvidenceCollector
 from evidenceops.application.tool_runtime import ToolRuntime,ToolSpec
 from evidenceops.application.token_budget import ContextConfig
@@ -70,9 +71,13 @@ def build_agent_diagnosis_assembly(
 		loop=AgentLoop(gateway,runtime,tools=tools,model=model,timeout_seconds=model_timeout_seconds,max_steps=max_steps,
 			response_format=response_format,context_config=context_config,evidence_collector=tool_collector)
 		selected_loop=LangGraphAgentLoop(loop) if execution_engine=="langgraph" else loop
+		model_snapshot=model_config if isinstance(model_config,dict) else {}
+		model_snapshot.setdefault("provider_id",provider_name)
+		model_snapshot.setdefault("model_id",model)
+		model_snapshot["prompt_contract"]=build_prompt_contract_snapshot(loop.tool_schemas,response_format,execution_engine)
 		evidence_collector=AgentEvidenceCollector(selected_loop,tool_collector)
 		diagnosis_service=DiagnosisService(evidence_collector,DraftReportGenerator(),diagnosis_persistence=diagnosis_persistence,
-			run_timeout_seconds=run_timeout_seconds,cancellation_enabled=True,model_config=model_config,run_id_factory=run_id_factory)
+			run_timeout_seconds=run_timeout_seconds,cancellation_enabled=True,model_config=model_snapshot,run_id_factory=run_id_factory)
 		return AgentDiagnosisAssembly(evidence_collector=evidence_collector,diagnosis_service=diagnosis_service,runtime=runtime,
 			provider=provider,diagnosis_persistence=diagnosis_persistence,tools=tools,service_name=service_name,model=model,
 			provider_name=provider_name,model_timeout_seconds=model_timeout_seconds,max_steps=max_steps,

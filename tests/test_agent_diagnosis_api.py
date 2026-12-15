@@ -102,9 +102,10 @@ def test_openai_app_registers_three_tools_for_runtime_and_model(monkeypatch)->No
 	assert [record["model_round"] for record in records if record["kind"]=="model"]==[1,2]
 	assert all(record["run_id"]==response.json()["run_id"] for record in records)
 	assert all(record["status"]=="succeeded" and record["duration_ms"]>=0 for record in records)
-	for request in requests:
-		assert {tool["function"]["name"] for tool in request.tools}=={"query_service_logs","query_service_metrics","query_service_config"}
-		assert request.model=="test-model"
+	assert {tool["function"]["name"] for tool in requests[0].tools}=={
+		"query_service_logs","query_service_metrics","query_service_config"}
+	assert requests[1].tools==()
+	assert all(request.model=="test-model" for request in requests)
 	assert [message["tool_call_id"] for message in requests[-1].messages if message["role"]=="tool"]==[
 		"call-log-001","call-metric-001","call-config-001",
 	]

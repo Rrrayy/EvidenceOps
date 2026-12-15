@@ -113,13 +113,7 @@ class OpenAICompatibleProvider:
 
 	@staticmethod
 	def _build_http_error_message(response:httpx.Response)->str:
-		message=f"模型请求失败，HTTP状态码：{response.status_code}"
-		response_text=getattr(response,"text","").strip()
-
-		if response_text:
-			message=f"{message}，响应：{response_text[:500]}"
-
-		return message
+		return f"模型请求失败，HTTP状态码：{response.status_code}"
 
 	def close(self)->None:
 		self._client.close()
@@ -199,7 +193,7 @@ class OpenAICompatibleProvider:
 		try:
 			batch=ToolCallBatch(calls)
 		except (ValueError,TypeError) as error:
-			raise ModelProviderError("MODEL_PROTOCOL_ERROR",str(error)) from error
+			raise ModelProviderError("MODEL_PROTOCOL_ERROR","模型工具调用批次格式无效") from error
 		return ProviderResponse(
 			response=calls[0] if len(calls)==1 else batch,
 			model=OpenAICompatibleProvider._parse_model(payload,request.model),

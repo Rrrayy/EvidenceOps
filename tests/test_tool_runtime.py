@@ -56,6 +56,57 @@ def test_runtime_converts_handler_failure()->None:
 	assert result.error_code=="TOOL_EXECUTION_FAILED"
 
 
+def test_runtime_does_not_expose_handler_exception_text()->None:
+	secret_detail="database password=secret at C:\\private\\settings.toml"
+	def fail_handler(arguments):
+		raise RuntimeError(secret_detail)
+	tool=ToolSpec("query_secret",True,lambda arguments:arguments,fail_handler)
+	runtime=ToolRuntime((tool,))
+	try:
+		result=runtime.execute("query_secret",{})
+	finally:
+		runtime.close()
+
+	assert result.error_code=="TOOL_EXECUTION_FAILED"
+	assert result.error_message=="只读工具执行失败"
+	assert secret_detail not in result.error_message
+
+
+def test_runtime_does_not_expose_argument_validation_exception_text()->None:
+	secret_detail="invalid path C:\\private\\customer.log"
+	def reject_arguments(arguments):
+		raise ValueError(secret_detail)
+	tool=ToolSpec("query_secret",True,reject_arguments,lambda arguments:{})
+	runtime=ToolRuntime((tool,))
+	try:
+		result=runtime.execute("query_secret",{"secret":"input"})
+	finally:
+		runtime.close()
+
+	assert result.error_code=="INVALID_ARGUMENTS"
+	assert result.error_message=="工具参数无效"
+	assert secret_detail not in result.error_message
+
+
+@pytest.mark.parametrize(("failure","expected_code","expected_message"),[
+	(TimeoutError("secret timeout detail"),"TOOL_TIMEOUT","只读工具执行超时"),
+	(ConnectionError("secret host and port"),"TOOL_SOURCE_UNAVAILABLE","只读数据源暂时不可用"),
+])
+def test_runtime_classifies_source_failures_without_exposing_details(failure,expected_code,expected_message)->None:
+	def fail_handler(arguments):
+		raise failure
+	tool=ToolSpec("query_secret",True,lambda arguments:arguments,fail_handler)
+	runtime=ToolRuntime((tool,))
+	try:
+		result=runtime.execute("query_secret",{})
+	finally:
+		runtime.close()
+
+	assert result.error_code==expected_code
+	assert result.error_message==expected_message
+	assert str(failure) not in result.error_message
+
+
 def test_runtime_rejects_non_read_only_tool()->None:
 	dangerous_tool=ToolSpec(
 		name="restart_service",

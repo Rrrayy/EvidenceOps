@@ -116,7 +116,7 @@ def test_real_postgres_recovery_transaction(isolated_lock):
 			try:
 				schema=f"evidenceops_recovery_test_{uuid4().hex}"
 				connection.execute(text(f'CREATE SCHEMA "{schema}"'))
-				connection.execute(text(f'SET LOCAL search_path TO "{schema}"'))
+				connection.execute(text(f'SET LOCAL search_path TO "{schema}",public'))
 				Base.metadata.create_all(connection)
 				store=database.SqlAlchemyDiagnosisPersistence(sessionmaker(bind=connection,join_transaction_mode="create_savepoint"))
 				seed_run(store,"pg-pending",RunStatus.PENDING)

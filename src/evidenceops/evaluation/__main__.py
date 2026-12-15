@@ -5,7 +5,6 @@ import sys
 from contextlib import contextmanager
 from copy import deepcopy
 from hashlib import sha256
-import inspect
 import subprocess
 from pathlib import Path
 from threading import Lock
@@ -13,6 +12,7 @@ from threading import Lock
 from evidenceops.application.agent_diagnosis_factory import build_agent_diagnosis_assembly
 from evidenceops.application.model_protocol import ModelRequest,StructuredFinalAnswer,ToolCall,ToolCallBatch
 from evidenceops.application.token_budget import ContextConfig
+from evidenceops.application.prompt_contract import build_prompt_contract_snapshot
 from evidenceops.connectors.local_config import build_local_config_tool
 from evidenceops.connectors.local_log import build_local_log_tool
 from evidenceops.connectors.local_metric import build_local_metric_tool
@@ -145,6 +145,30 @@ def verify_fixtures(case:EvalCase)->None:
 			raise ValueError("评测样本必须位于samples目录")
 		if sha256(path.read_bytes()).hexdigest()!=expected_hash:
 			raise ValueError("评测样本指纹变化，请重新审核案例")
+
+
+def source_snapshot()->dict:
+	paths=[]
+	for directory in ("src/evidenceops","tests","alembic"):
+		paths.extend(path for path in (PROJECT_ROOT/directory).rglob("*.py") if path.is_file())
+	for name in ("pytest.ini","requirements.txt","requirements-dev.txt","requirements-test.txt","pyproject.toml","uv.lock"):
+		path=PROJECT_ROOT/name
+		if path.is_file(): paths.append(path)
+	digest=sha256()
+	for path in sorted(set(paths),key=lambda item:item.relative_to(PROJECT_ROOT).as_posix()):
+		digest.update(path.relative_to(PROJECT_ROOT).as_posix().encode("utf-8"))
+		digest.update(b"\0")
+		digest.update(path.read_bytes())
+	try:
+		status=subprocess.run(["git","status","--porcelain","--untracked-files=all","--",
+			"src/evidenceops","tests","alembic","pytest.ini"],cwd=PROJECT_ROOT,capture_output=True,check=True)
+		working_tree_dirty=bool(status.stdout.strip())
+		status_available=True
+	except (OSError,subprocess.CalledProcessError):
+		working_tree_dirty=None
+		status_available=False
+	return {"source_tree_sha256":digest.hexdigest(),"source_worktree_dirty":working_tree_dirty,
+		"source_worktree_status_available":status_available}
 
 
 @contextmanager
@@ -285,16 +309,13 @@ def main(argv:list[str]|None=None)->int:
 	pricing=json.loads(args.pricing.read_text(encoding="utf-8")) if args.pricing else None
 	report=run_suite(cases,lambda case:case_service(case,args.mode,args.execution_engine),args.mode,pricing,references)
 	report["execution_engine"]=args.execution_engine
-	try:
-		prompt_source=inspect.getsource(__import__("evidenceops.application.agent_loop",fromlist=["AgentLoop"]).AgentLoop._build_history)
-		prompt_fingerprint=sha256(prompt_source.encode("utf-8")).hexdigest()
-	except (OSError,TypeError):
-		prompt_fingerprint=None
+	prompt_fingerprint=build_prompt_contract_snapshot((),"json_object",args.execution_engine)["prompt_template_sha256"]
 	try:
 		revision=subprocess.run(["git","rev-parse","HEAD"],cwd=PROJECT_ROOT,capture_output=True,text=True,check=True).stdout.strip()
 	except (OSError,subprocess.CalledProcessError):
 		revision=None
-	attach_review_batch_metadata(report,args.cases,args.references,prompt_fingerprint,revision)
+	source_state=source_snapshot()
+	attach_review_batch_metadata(report,args.cases,args.references,prompt_fingerprint,revision,source_state)
 	if args.retrieval_comparison:
 		attach_retrieval_comparison(report,json.loads(args.retrieval_comparison.read_text(encoding="utf-8-sig")))
 	if args.output is not None:

@@ -92,6 +92,21 @@ def test_agent_loop_rejects_invalid_response_format()->None:
 		runtime.close()
 
 
+def test_agent_loop_records_safe_provider_exception_type()->None:
+	def fail_provider(request):
+		raise RuntimeError("credential-bearing provider details")
+	loop,runtime=build_loop((fail_provider,))
+
+	try:
+		result=loop.run("检查服务",run_id="run-provider-error")
+	finally:
+		runtime.close()
+
+	assert result.error_code=="MODEL_EXECUTION_FAILED"
+	assert result.error_detail_code=="RuntimeError"
+	assert result.error_message=="模型调用失败"
+
+
 def test_agent_loop_returns_tool_failure()->None:
 	loop,runtime=build_loop((ToolCall("call-001","query_thread_pool_snapshot",{"service_name":"payment-service"}),))
 

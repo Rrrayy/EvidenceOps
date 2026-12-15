@@ -86,9 +86,10 @@ class VectorRepository:
 		return name
 
 	def search(self,embedding_set_ids:tuple[str,...],dimensions:int,config_fingerprint:str,query_vector:tuple[float,...],limit:int,
-		chunk_ids:frozenset[str]|None=None,mode:str="exact")->tuple[tuple[str,str,float],...]:
+		chunk_ids:frozenset[str]|None=None,mode:str="exact",ef_search:int=40)->tuple[tuple[str,str,float],...]:
 		if mode not in ("exact","hnsw"): raise ValueError("向量检索模式无效")
 		if not embedding_set_ids or type(limit) is not int or limit<1: raise ValueError("向量检索参数无效")
+		if type(ef_search) is not int or not 1<=ef_search<=1000: raise ValueError("HNSW ef_search必须在1到1000之间")
 		if len(query_vector)!=dimensions: raise ValueError("查询向量维度不匹配")
 		if not isinstance(config_fingerprint,str) or len(config_fingerprint)!=64 or any(character not in "0123456789abcdef" for character in config_fingerprint):
 			raise ValueError("config_fingerprint必须是64位小写SHA-256")
@@ -100,6 +101,7 @@ class VectorRepository:
 				"JOIN pg_namespace n ON n.oid=c.relnamespace "
 				"WHERE n.nspname=current_schema() AND c.relname=:name"),{"name":index_name})
 			if not valid: raise ValueError("缺少有效HNSW索引，请先构建该维度索引")
+			self.session.execute(text("SELECT set_config('hnsw.ef_search',:ef_search,true)"),{"ef_search":str(ef_search)})
 			self.session.execute(text("SET LOCAL hnsw.iterative_scan='strict_order'"))
 		else:
 			self.session.execute(text("SET LOCAL enable_indexscan=off"))

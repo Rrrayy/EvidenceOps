@@ -83,6 +83,42 @@ def test_partial_conversion_preserves_valid_results_and_original_loop_error(loop
 		assembly.close()
 
 
+def test_source_failure_is_fail_fast_redacted_and_preserves_successful_evidence():
+	engine=create_engine("sqlite://",connect_args={"check_same_thread":False},poolclass=StaticPool)
+	Base.metadata.create_all(engine)
+	persistence=SqlAlchemyDiagnosisPersistence(sessionmaker(engine),engine)
+	secret_detail="password=secret C:\\private\\logs\\order-service.log"
+	def fail_log(arguments,control=None):
+		raise RuntimeError(secret_detail)
+	log_tool=replace(build_local_log_tool(),handler=fail_log,controlled_handler=fail_log)
+	metric_tool=build_local_metric_tool()
+	calls=ToolCallBatch((
+		ToolCall("log","query_service_logs",{"service_name":"order-service","environment":"production",
+			"error_type":"rpc_timeout","start_time":"2026-10-05T10:00:00+08:00",
+			"end_time":"2026-10-05T10:10:00+08:00","limit":50}),
+		ToolCall("metric","query_service_metrics",{"service_name":"order-service","environment":"production",
+			"start_time":"2026-10-05T10:00:00+08:00","end_time":"2026-10-05T10:10:00+08:00","limit":50}),
+	))
+	assembly=build_agent_diagnosis_assembly(MockProvider((calls,)),"mock",(log_tool,metric_tool),"order-service",
+		diagnosis_persistence=persistence)
+	with TestClient(create_app(assembly)) as client:
+		stream=client.post("/api/v1/agent/diagnosis/stream",json={"description":"日志源失败而指标源成功"})
+		events=[json.loads(line[6:]) for line in stream.text.splitlines() if line.startswith("data: ")]
+		assert events[-1]["event"]=="run_failed"
+		result=events[-1]["data"]["result"]
+		history=client.get(f"/api/v1/agent/runs/{result['run_id']}").json()
+		for body in (result,history):
+			assert body["status"]=="failed" and body["error_code"]=="TOOL_EXECUTION_FAILED"
+			assert body["error_detail"]["code"]=="TOOL_EXECUTION_FAILED"
+			assert body["error_detail"]["message"]=="只读工具执行失败"
+			assert body["report"] is None
+			assert [item["source"] for item in body["evidences"]]==["metric"]
+		assert secret_detail not in stream.text
+		assert secret_detail not in json.dumps(history,ensure_ascii=False)
+		assert any(item["kind"]=="tool" and item["status"]=="succeeded" for item in history["execution_records"])
+		assert any(item["kind"]=="tool" and item["status"]=="failed" for item in history["execution_records"])
+
+
 def test_expired_budget_still_archives_completed_observation():
 	assembly=build_agent_diagnosis_assembly(MockProvider((StructuredFinalAnswer({"unused":True}),)),"mock",
 		(build_thread_pool_tool(),),"order-service")

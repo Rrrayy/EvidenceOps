@@ -15,13 +15,16 @@ from evidenceops.infrastructure.database.vector_repository import PublicationCon
 
 
 class VectorKnowledgeService:
-	def __init__(self,session_factory,max_candidates:int=1000,max_values:int=1000000,vector_search_mode:str="exact")->None:
+	def __init__(self,session_factory,max_candidates:int=1000,max_values:int=1000000,vector_search_mode:str="exact",
+		hnsw_ef_search:int=40)->None:
 		if type(max_candidates) is not int or max_candidates<1 or type(max_values) is not int or max_values<1: raise ValueError("候选上限无效")
 		if vector_search_mode not in ("auto","exact","hnsw","json_exact"): raise ValueError("vector_search_mode无效")
+		if type(hnsw_ef_search) is not int or not 1<=hnsw_ef_search<=1000: raise ValueError("HNSW ef_search必须在1到1000之间")
 		self.factory=session_factory
 		self.max_candidates=max_candidates
 		self.max_values=max_values
 		self.vector_search_mode=vector_search_mode
+		self.hnsw_ef_search=hnsw_ef_search
 
 	def build(self,document_id:str,chunk_set_id:str,config:EncodingConfig,provider,batch_size:int=16,budget:float=60)->str:
 		if type(batch_size) is not int or not 1<=batch_size<=128 or not math.isfinite(budget) or budget<=0: raise ValueError("构建预算或批次大小无效")
@@ -189,7 +192,8 @@ class VectorKnowledgeService:
 		if len(fingerprints)!=1: raise ValueError("一次向量查询不能混用多个Embedding配置")
 		config_fingerprint=next(iter(fingerprints))
 		with self.factory() as session:
-			ranked=VectorRepository(session).search(set_ids,dimensions,config_fingerprint,query_vector,limit,chunk_ids,mode)
+			ranked=VectorRepository(session).search(set_ids,dimensions,config_fingerprint,query_vector,limit,chunk_ids,
+				mode,ef_search=self.hnsw_ef_search)
 			metadata={}
 			for document_id,chunk_set_id,set_id,fingerprint,source_ref in sets:
 				selected=frozenset(identity for row_set_id,identity,_ in ranked if row_set_id==set_id)

@@ -1,7 +1,9 @@
 from dataclasses import replace
 import math
 import pytest
+from types import SimpleNamespace
 
+import evidenceops.application.knowledge_comparison as comparison
 from evidenceops.application.hybrid_knowledge import fuse_rankings,keyword_ranking
 from evidenceops.application.bm25_knowledge import BM25KnowledgeRetriever,bm25_ranking,tokenize
 from evidenceops.application.knowledge_comparison import fragment_metrics,compare_cases
@@ -105,7 +107,7 @@ def test_bm25_empty_ties_token_boundaries_and_evidence_audit():
 
 def test_metric_denominators_and_negative_semantics():
 	result=fragment_metrics(('a',),frozenset(('a','b')),frozenset(('b',)),3)
-	assert result['precision_at_k']==1/3 and result['recall_at_k']==0.5
+	assert result['precision_at_k']==1/3 and result['recall_at_k']==0.5 and result['ndcg_at_k']>0
 	assert result['reciprocal_rank']==1 and result['required_hit'] is False
 	assert fragment_metrics(('x',),frozenset(),frozenset(),3)['recall_at_k'] is None
 	with pytest.raises(ValueError): fragment_metrics(('a','a'),frozenset(('a',)),frozenset(),3)
@@ -141,15 +143,25 @@ def test_shared_published_snapshot_filter_and_comparison(factory):
 	assert encoder.calls==before+1 and report['positive_cases']==1
 	assert report['summary']['hybrid']['required_passes']==1
 	assert report['snapshot']
+	assert report['published_corpus_snapshot'][0]['embedding_config']['fingerprint']==config.fingerprint
+	assert report['published_corpus_snapshot'][0]['authorization_status']=='not_recorded'
 	assert report['results'][0]['required_chunk_ids']==case['required_chunk_ids']
 	assert report['results'][0]['modes']['bm25']['required_ranks'][chunks[0].chunk_id]==1
 	assert report['summary']['bm25']['negative_cases']==0
-	assert set(report['summary'])=={'cosine','keyword','bm25','hybrid','hybrid_bm25'}
+	expected_modes={'cosine','keyword','bm25','hybrid','hybrid_bm25'}
+	if factory.kw['bind'].dialect.name=='postgresql': expected_modes.update({'hnsw','hnsw_hybrid_bm25'})
+	assert set(report['summary'])==expected_modes
+	assert report['vector_search_modes']['exact'] is True
+	assert report['vector_search_modes']['hnsw']==(factory.kw['bind'].dialect.name=='postgresql')
+	if factory.kw['bind'].dialect.name=='postgresql':
+		assert report['hnsw_config']=={'m':16,'ef_construction':64,'ef_search':40,'iterative_scan':'strict_order'}
+		assert report['results'][0]['modes']['hnsw']['returned_count']>0
+		assert report['results'][0]['hnsw_exact_candidate_recall_at_candidate_k'] is not None
 	assert report['answerability_assessed'] is False
 	assert report['results'][0]['expected_disposition']=='insufficient_evidence'
 	assert report['scenario_summary']['incident_evidence_required']['modes']['bm25']=={
 		'nonempty_cases':1,'required_hits':1,'required_cases':1}
-	assert all(value>=0 for value in report['results'][0]['timings'].values())
+	assert all(value>=0 for value in report['results'][0]['timings'].values() if value is not None)
 	# 单路词法不调用供应商；融合的供应商错误不能被伪装为空命中。
 	failing=TestEncoder(config,fail_at=1)
 	assert service.search_many((document.document_id,),'RPC',failing,method='bm25')
@@ -165,6 +177,38 @@ def test_shared_published_snapshot_filter_and_comparison(factory):
 	before=encoder.calls
 	with pytest.raises(ValueError): compare_cases(factory,(document.document_id,),encoder,[case,{**case,'case_id':'invalid','query':' '}])
 	assert encoder.calls==before
+
+
+def test_comparison_records_hnsw_required_chunk_miss(factory,monkeypatch):
+	document,chunk_set,chunks=setup_document(factory)
+	config=EncodingConfig('test','test:local','test-v1',2)
+	encoder=TestEncoder(config)
+	service=VectorKnowledgeService(factory)
+	identity=service.build(document.document_id,chunk_set.chunk_set_id,config,encoder)
+	service.publish(document.document_id,identity,None)
+	exact=service.search_many((document.document_id,),'RPC',encoder,top_k=50)
+	required_chunk_id=exact[-1].chunk.chunk_id
+	original_service=comparison.VectorKnowledgeService
+	class RetrievalService:
+		def __init__(self,session_factory,vector_search_mode='exact',**options):
+			self.mode=vector_search_mode
+			self.hnsw_ef_search=40
+			self.exact_service=original_service(factory,max_candidates=50,vector_search_mode='exact')
+		def search_many(self,*args,**kwargs):
+			matches=self.exact_service.search_many(*args,**kwargs)
+			return matches[:1] if self.mode=='hnsw' else matches
+	class PostgresFactory:
+		kw={'bind':SimpleNamespace(dialect=SimpleNamespace(name='postgresql'))}
+		def __call__(self):
+			return factory()
+	monkeypatch.setattr(comparison,'VectorKnowledgeService',RetrievalService)
+	case={'case_id':'hnsw-miss','query':'RPC','relevant_chunk_ids':[required_chunk_id],
+		'required_chunk_ids':[required_chunk_id],'scenario':'incident_evidence_required',
+		'answerability':'needs_incident_evidence','expected_disposition':'insufficient_evidence',
+		'incident_evidence_available':[],'review_criteria':['必需片段漏召回应记录为失败']}
+	report=compare_cases(PostgresFactory(),(document.document_id,),encoder,[case])
+	assert report['results'][0]['modes']['hnsw']['required_hit'] is False
+	assert report['summary']['hnsw']['required_passes']==0
 
 
 def test_bm25_tool_runs_without_embedding_configuration_or_vectors(factory,monkeypatch):
