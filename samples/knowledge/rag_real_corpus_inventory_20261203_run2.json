@@ -1,0 +1,2135 @@
+{
+  "schema_version": 1,
+  "status": "snapshot_and_bm25_complete_vector_modes_pending",
+  "database_and_corpus": {
+    "captured_at": "2026-12-03T12:00:36.907066+00:00",
+    "database": {
+      "database_name": "evidenceops",
+      "postgresql_version": "PostgreSQL 17.12 (Debian 17.12-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+      "pgvector_version": "0.8.7",
+      "alembic_revision": "0013",
+      "table_counts": {
+        "knowledge_documents": 179,
+        "knowledge_versions": 179,
+        "knowledge_chunk_sets": 180,
+        "knowledge_chunks": 583,
+        "knowledge_embedding_sets": 199,
+        "knowledge_chunk_vectors": 564,
+        "knowledge_publications": 175
+      },
+      "hnsw_indexes": [
+        {
+          "index_name": "ix_kcv_hnsw_1024_a007952310afd54623c9aad2",
+          "valid": true,
+          "definition": "CREATE INDEX ix_kcv_hnsw_1024_a007952310afd54623c9aad2 ON public.knowledge_chunk_vectors USING hnsw (((embedding)::vector(1024)) vector_cosine_ops) WITH (m='16', ef_construction='64') WHERE ((dimensions = 1024) AND (config_fingerprint = 'a007952310afd54623c9aad23a8153ecffe4e04708ca261bc50eac20f2934429'::text))"
+        },
+        {
+          "index_name": "ix_kcv_hnsw_2_78cf2b577836b03c22abb69d",
+          "valid": true,
+          "definition": "CREATE INDEX ix_kcv_hnsw_2_78cf2b577836b03c22abb69d ON public.knowledge_chunk_vectors USING hnsw (((embedding)::vector(2)) vector_cosine_ops) WITH (m='16', ef_construction='64') WHERE ((dimensions = 2) AND (config_fingerprint = '78cf2b577836b03c22abb69dab0498eebe977c73fe171cb197b123f86da373e0'::text))"
+        }
+      ]
+    },
+    "manifest": {
+      "path": "samples/knowledge/manifest.json",
+      "sha256": "a58da9ffe8010f4575ab4728c0f228a5ecf50aa98d22c64d2da905e0c760c1b2",
+      "corpus_id": "evidenceops-troubleshooting-practice-v1",
+      "documents": [
+        {
+          "document_id": "rpc-manual",
+          "title": "RPC 超时、线程池和重试排查",
+          "source_ref": "rpc_timeout.txt",
+          "file_sha256": "02f9c296ac0d6d132c2fc345cfb0fd2f1ff2b4e575ed5faaa22d419ae9479f3b",
+          "file_bytes": 603,
+          "authorization_status": "not_recorded_in_manifest_or_database"
+        },
+        {
+          "document_id": "python-import-manual",
+          "title": "Python 模块导入失败排查",
+          "source_ref": "python_import.md",
+          "file_sha256": "7b5565a8a307dbab333c4bfd09b60e1dffc8a0fc3d42175ac9cc14f808007d31",
+          "file_bytes": 2045,
+          "authorization_status": "not_recorded_in_manifest_or_database"
+        },
+        {
+          "document_id": "postgres-connection-manual",
+          "title": "PostgreSQL 连接失败排查",
+          "source_ref": "postgres_connection.md",
+          "file_sha256": "2fb1d5d5f0e55b5ddc2b50a603939e82d74023cf9dd224d1d94e43080acc0607",
+          "file_bytes": 1976,
+          "authorization_status": "not_recorded_in_manifest_or_database"
+        },
+        {
+          "document_id": "sqlalchemy-pool-manual",
+          "title": "SQLAlchemy 连接池耗尽排查",
+          "source_ref": "sqlalchemy_pool.md",
+          "file_sha256": "024c4b8caee397a083088324441eea5797fd048266efe4d687eb6fad5d489e73",
+          "file_bytes": 1955,
+          "authorization_status": "not_recorded_in_manifest_or_database"
+        },
+        {
+          "document_id": "java-heap-manual",
+          "title": "Java 堆内存不足排查",
+          "source_ref": "java_heap.md",
+          "file_sha256": "393ab68da5a3d028cb95748b66254f82f5d4609e1779a6c62fb9f8a2dd66ed3d",
+          "file_bytes": 1638,
+          "authorization_status": "not_recorded_in_manifest_or_database"
+        },
+        {
+          "document_id": "go-race-manual",
+          "title": "Go 数据竞争排查",
+          "source_ref": "go_race.md",
+          "file_sha256": "7a60bb18f8e7406647cb46809e26ba3951929a7a78d39ce9d8b20a87836f7ed4",
+          "file_bytes": 1465,
+          "authorization_status": "not_recorded_in_manifest_or_database"
+        },
+        {
+          "document_id": "rust-panic-manual",
+          "title": "Rust panic 与越界排查",
+          "source_ref": "rust_panic.md",
+          "file_sha256": "67bf1d461a86d4860fb7b61983df01f6f8168b0cafce182581c6dec37bfb72e3",
+          "file_bytes": 1491,
+          "authorization_status": "not_recorded_in_manifest_or_database"
+        }
+      ]
+    },
+    "published_corpus": [
+      {
+        "document_id": "go-race-manual",
+        "title": "Go 数据竞争排查",
+        "source_ref": "go_race.md",
+        "version_id": "version-a23ed4695edb3052885b61e019c77dd89a6958948034310b3c9904e70428a5f8",
+        "source_content_hash": "7a60bb18f8e7406647cb46809e26ba3951929a7a78d39ce9d8b20a87836f7ed4",
+        "chunk_set_id": "chunks-efde72dc20fecd85910084f722e475b12cfff2909da13c559f08e2fb0c240010",
+        "splitter": {
+          "algorithm_version": "paragraph-window-v1",
+          "chunk_size": 800,
+          "chunk_overlap": 100
+        },
+        "chunk_count": 5,
+        "chunks": [
+          {
+            "chunk_id": "chunk-f17aaa80ae334dbeba6fb2fa1743a017f292bbc3a7f77f81529c948b31e77090",
+            "content_hash": "eace503eb42701e6f9576ab6deaa57de979c2f1d5e952179793ea0975a7f5346",
+            "start_offset": 13,
+            "end_offset": 146
+          },
+          {
+            "chunk_id": "chunk-5335ea3d97ea9b5c80c5e962da35b5c7ade928a901035dda93dbd337d5001cf9",
+            "content_hash": "690205f2b8b0294848905bb99caa145dbbb1b2e983959e024d980663788286fc",
+            "start_offset": 148,
+            "end_offset": 252
+          },
+          {
+            "chunk_id": "chunk-8faf49fa0ca06ce7a1f966fd79063ce4f39a1840c627219d8026df07f40218dd",
+            "content_hash": "64abea8e0a966a96d231848d0453207ec9ccbd34aa74cca694a06a726a44ac47",
+            "start_offset": 254,
+            "end_offset": 379
+          },
+          {
+            "chunk_id": "chunk-5040745283ad37b744d676582a03147d4c6a0ca0e8d42fdcea3fc8fe535e3bc3",
+            "content_hash": "db66750321b72ec864678c75c26c0ca538051e5c2e43a682678d1fe17366c5ec",
+            "start_offset": 381,
+            "end_offset": 502
+          },
+          {
+            "chunk_id": "chunk-03b9cc41ba25b24a5d3c1706484c5a021664af47f80efeb195cd69a157fad9c4",
+            "content_hash": "6e3a9d75e50eec108bd2e9928979f4f19f719f2d804b19e34aa1a100f8229cd0",
+            "start_offset": 504,
+            "end_offset": 646
+          }
+        ],
+        "embedding_set_id": "embedding-a1e05d47-9b77-42b6-b5df-6ce37f19e127",
+        "embedding_status": "ready",
+        "embedding_config": {
+          "provider": "qianwen-platform",
+          "model": "qwen3.7-text-embedding-flash",
+          "revision": "unknown",
+          "dimensions": 1024,
+          "fingerprint": "a007952310afd54623c9aad23a8153ecffe4e04708ca261bc50eac20f2934429",
+          "document_mode": "default",
+          "query_mode": "default",
+          "preprocessing": "identity-v1",
+          "truncation": "reject",
+          "normalization": "l2",
+          "document_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "query_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "vector_count": 5,
+        "authorization_status": "not_recorded"
+      },
+      {
+        "document_id": "java-heap-manual",
+        "title": "Java 堆内存不足排查",
+        "source_ref": "java_heap.md",
+        "version_id": "version-dbf4efa46d30f0d2f8ec7f93193728b777d8cdd9665469b9b40cae2372d7c579",
+        "source_content_hash": "393ab68da5a3d028cb95748b66254f82f5d4609e1779a6c62fb9f8a2dd66ed3d",
+        "chunk_set_id": "chunks-a321d7cc4c593a0895bff0b47d39cac00662232d25c90cd6ad298bc17d119b29",
+        "splitter": {
+          "algorithm_version": "paragraph-window-v1",
+          "chunk_size": 800,
+          "chunk_overlap": 100
+        },
+        "chunk_count": 5,
+        "chunks": [
+          {
+            "chunk_id": "chunk-314ee95b9dc96cb6e2b38369894758d8015f0cc5bb3661d9db75919b96826fa0",
+            "content_hash": "f5f8608331a0acc07ac3798db9ed14680bfdc4dbe4a24a4fb0a8237af259895e",
+            "start_offset": 16,
+            "end_offset": 215
+          },
+          {
+            "chunk_id": "chunk-ca8464fe892dc2092f67422cdad9ba1d264e3a10f2d81615c2f2b1f58de3624d",
+            "content_hash": "37690566497f2745090ec6c58a4cff15278313e1e9483be0721d7d126de8fd31",
+            "start_offset": 217,
+            "end_offset": 346
+          },
+          {
+            "chunk_id": "chunk-151ec4d4be87a8ea8106658231f8cfc565c6b1a466588dbddc1502f969172163",
+            "content_hash": "dd397ceb4862ac9ee7def12806be7458de34b2d8dae8ce3a6f17de12d65bbedb",
+            "start_offset": 348,
+            "end_offset": 481
+          },
+          {
+            "chunk_id": "chunk-7dfb3c08e6c8f3d00d6064999a2f9f449939bcec20fc5f2c049240b9a8999861",
+            "content_hash": "36a91d34f34b0f41887352509ad9ce1d9e1e4476254cb63df8ad1202fa3da52e",
+            "start_offset": 483,
+            "end_offset": 596
+          },
+          {
+            "chunk_id": "chunk-6a17ea99fba4007cdb7f7fecda7523ac5966851dab5d481e614647295f535645",
+            "content_hash": "82d873b9c066257a1dcee61679f71bb3fe340223224d2ac2a83165bb2c15d68f",
+            "start_offset": 598,
+            "end_offset": 809
+          }
+        ],
+        "embedding_set_id": "embedding-555ffb00-f5dc-4184-a69d-489abceca335",
+        "embedding_status": "ready",
+        "embedding_config": {
+          "provider": "qianwen-platform",
+          "model": "qwen3.7-text-embedding-flash",
+          "revision": "unknown",
+          "dimensions": 1024,
+          "fingerprint": "a007952310afd54623c9aad23a8153ecffe4e04708ca261bc50eac20f2934429",
+          "document_mode": "default",
+          "query_mode": "default",
+          "preprocessing": "identity-v1",
+          "truncation": "reject",
+          "normalization": "l2",
+          "document_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "query_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "vector_count": 5,
+        "authorization_status": "not_recorded"
+      },
+      {
+        "document_id": "postgres-connection-manual",
+        "title": "PostgreSQL 连接失败排查",
+        "source_ref": "postgres_connection.md",
+        "version_id": "version-1df7bda2f740f072cce3cf6846574e5e8d818e5876e55047c324252d983854b0",
+        "source_content_hash": "2fb1d5d5f0e55b5ddc2b50a603939e82d74023cf9dd224d1d94e43080acc0607",
+        "chunk_set_id": "chunks-53386b230b13881c73ecc142fec9a020009f81492cf9c3a6ca50cfe91c40718b",
+        "splitter": {
+          "algorithm_version": "paragraph-window-v1",
+          "chunk_size": 800,
+          "chunk_overlap": 100
+        },
+        "chunk_count": 6,
+        "chunks": [
+          {
+            "chunk_id": "chunk-43307baed30b428663229b5aa0b94959348c955462dabccb872d436b58b42970",
+            "content_hash": "86548eec7944c482de34ee8c08151d0860bf14806e2f76dc52acfe91fd42b698",
+            "start_offset": 21,
+            "end_offset": 202
+          },
+          {
+            "chunk_id": "chunk-3a10ede4287fac86b25c9ebdd39e38d60035f7b07b40bb47e0098f690edc9def",
+            "content_hash": "e7b821beb3345a5fcd1e3d16ec825af19fac5b4a78041b5ecf8c9fe989f01e16",
+            "start_offset": 204,
+            "end_offset": 354
+          },
+          {
+            "chunk_id": "chunk-eb82c1d22a1dd55d35defcfd82276d0b9ce57a254d472fb84e3d60449ff0a5ca",
+            "content_hash": "476ed6ddb85529503838d8c0b89f4572c459cc7f63d8745bcf6f84154277520e",
+            "start_offset": 356,
+            "end_offset": 475
+          },
+          {
+            "chunk_id": "chunk-df44762bcdb738b74666210d97b4abb306c42f19222cfa1577a5920b6005800c",
+            "content_hash": "b74fcc176c186bc62da910f95cd16d4ed08450a4be386f7ccab4d428da0843f6",
+            "start_offset": 477,
+            "end_offset": 615
+          },
+          {
+            "chunk_id": "chunk-8f841e5114c09af6b9ab8badce0007150e109599402c0097c68c80a6330dcbe8",
+            "content_hash": "68ac21682097b03c6efee7c5a90a0f07c0241ca58d67eac8c1fce9e2be72e851",
+            "start_offset": 617,
+            "end_offset": 775
+          },
+          {
+            "chunk_id": "chunk-ca9acaadb8b7764abaeaaf0c97dded1eb30aea789aeb9d95d8ffc367ba99b2e8",
+            "content_hash": "699f62fcc796e3a73c5243c841da92c22444e319f0ee2058114256b5ead2652f",
+            "start_offset": 777,
+            "end_offset": 925
+          }
+        ],
+        "embedding_set_id": "embedding-37fd08f6-568e-4de3-baf4-d93cbec61450",
+        "embedding_status": "ready",
+        "embedding_config": {
+          "provider": "qianwen-platform",
+          "model": "qwen3.7-text-embedding-flash",
+          "revision": "unknown",
+          "dimensions": 1024,
+          "fingerprint": "a007952310afd54623c9aad23a8153ecffe4e04708ca261bc50eac20f2934429",
+          "document_mode": "default",
+          "query_mode": "default",
+          "preprocessing": "identity-v1",
+          "truncation": "reject",
+          "normalization": "l2",
+          "document_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "query_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "vector_count": 6,
+        "authorization_status": "not_recorded"
+      },
+      {
+        "document_id": "python-import-manual",
+        "title": "Python 模块导入失败排查",
+        "source_ref": "python_import.md",
+        "version_id": "version-44cc899ec09b15bb6765b98eef53fa807ac7c3ff6e026ccf544549ad4f06b7a6",
+        "source_content_hash": "7b5565a8a307dbab333c4bfd09b60e1dffc8a0fc3d42175ac9cc14f808007d31",
+        "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+        "splitter": {
+          "algorithm_version": "paragraph-window-v1",
+          "chunk_size": 800,
+          "chunk_overlap": 100
+        },
+        "chunk_count": 6,
+        "chunks": [
+          {
+            "chunk_id": "chunk-7554c4af84a35c951b29faa89d31624e39bf275a0b66455d2027a2b7f15a9d25",
+            "content_hash": "1f96e4eb297cba7b852f1e3c14fa469e1baaf0abcabf3a97da80adb451db33c7",
+            "start_offset": 19,
+            "end_offset": 177
+          },
+          {
+            "chunk_id": "chunk-71932a62ad052249ddaab4b2d598793a902e1c0cb88bb6c2bba73f8fbf4abd14",
+            "content_hash": "eeca440b1c1ddbe0db46dac766259164c1abfbd4e671a7bb352708d67ae253fd",
+            "start_offset": 179,
+            "end_offset": 312
+          },
+          {
+            "chunk_id": "chunk-903deb07956bf0237614d3ee1a17897549e8b819cb30621df29ca72019e8672d",
+            "content_hash": "f26f69a4f0fe0d4aca1fdd510447040d352dbdf926d3922cce2e718c93990915",
+            "start_offset": 314,
+            "end_offset": 527
+          },
+          {
+            "chunk_id": "chunk-375570a9e825e12363e501411ad53cfaf207bfec46a179f572fa4fbc2ba9bbf7",
+            "content_hash": "e9dbcec387998991ecb3a615fa8ac4dfc9e32e6dfa4cea7ba22fd0172549329a",
+            "start_offset": 529,
+            "end_offset": 693
+          },
+          {
+            "chunk_id": "chunk-a6675fa967433ecf1f7344011e07fa402955fccde87541c38a0ebb4aa8db2f40",
+            "content_hash": "03bc4b9b4e6a7017d3bc30a5a65aca5c8e1a09057e0f37888638b26d223418cf",
+            "start_offset": 695,
+            "end_offset": 831
+          },
+          {
+            "chunk_id": "chunk-55d3fccbd243310027f4dc9dd835c518f8a2d6fd7393ddb8201d028d41d19773",
+            "content_hash": "eba991840066b53eb80a419dab8e8c0ca176a45934eff66ba591007c5fc5a850",
+            "start_offset": 833,
+            "end_offset": 1052
+          }
+        ],
+        "embedding_set_id": "embedding-05cb869d-c42a-4c0b-8286-a7087b3c390a",
+        "embedding_status": "ready",
+        "embedding_config": {
+          "provider": "qianwen-platform",
+          "model": "qwen3.7-text-embedding-flash",
+          "revision": "unknown",
+          "dimensions": 1024,
+          "fingerprint": "a007952310afd54623c9aad23a8153ecffe4e04708ca261bc50eac20f2934429",
+          "document_mode": "default",
+          "query_mode": "default",
+          "preprocessing": "identity-v1",
+          "truncation": "reject",
+          "normalization": "l2",
+          "document_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "query_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "vector_count": 6,
+        "authorization_status": "not_recorded"
+      },
+      {
+        "document_id": "rpc-manual",
+        "title": "RPC 超时、线程池和重试排查",
+        "source_ref": "rpc_timeout.txt",
+        "version_id": "version-58d8649cc188a7d2259df5bf51718bc478cc0b4aaded1e7b26a47f709b3b24b5",
+        "source_content_hash": "02f9c296ac0d6d132c2fc345cfb0fd2f1ff2b4e575ed5faaa22d419ae9479f3b",
+        "chunk_set_id": "chunks-3ed4fa36ce5d100b7df09b610fd7720eb564b9e6e37e478bef990925a0475683",
+        "splitter": {
+          "algorithm_version": "paragraph-window-v1",
+          "chunk_size": 800,
+          "chunk_overlap": 100
+        },
+        "chunk_count": 4,
+        "chunks": [
+          {
+            "chunk_id": "chunk-c410d681c6da22c436f5cc513f3afc85a892fe63c333d6a82f633b22b74e6a2d",
+            "content_hash": "847734fe6248d03fe9444382b64979c1e5259c2a949966874fd7ed1e14533c7b",
+            "start_offset": 0,
+            "end_offset": 52
+          },
+          {
+            "chunk_id": "chunk-94822a6bedd245d9714351dfdf7d444fe92bbee1d7b8f5b11b146701101cafab",
+            "content_hash": "d6c4717cbc82faaeb90441f9aff6e4436218e68456ffd2b89f6753f84bd9344c",
+            "start_offset": 54,
+            "end_offset": 115
+          },
+          {
+            "chunk_id": "chunk-db6d9aeb96422aa8aa6d0c5e729b22df1101d6b73cd7da9346fcfb22dfbea3b7",
+            "content_hash": "53cf93e952513f59517fc23bae1e0ff3a458be84dad4407e29a2eb65a06999a3",
+            "start_offset": 117,
+            "end_offset": 197
+          },
+          {
+            "chunk_id": "chunk-f641521e9dd09ea6e3a4ba65ab6c389d3643f798daf7634a55e0c85f40f8e154",
+            "content_hash": "331472308f34b84b963d3a39e9b8f7b59dbb2b02c609b44821c71596c44e33c5",
+            "start_offset": 199,
+            "end_offset": 256
+          }
+        ],
+        "embedding_set_id": "embedding-33d7f185-6d1f-4bcd-afd7-c464dda3ec2d",
+        "embedding_status": "ready",
+        "embedding_config": {
+          "provider": "qianwen-platform",
+          "model": "qwen3.7-text-embedding-flash",
+          "revision": "unknown",
+          "dimensions": 1024,
+          "fingerprint": "a007952310afd54623c9aad23a8153ecffe4e04708ca261bc50eac20f2934429",
+          "document_mode": "default",
+          "query_mode": "default",
+          "preprocessing": "identity-v1",
+          "truncation": "reject",
+          "normalization": "l2",
+          "document_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "query_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "vector_count": 4,
+        "authorization_status": "not_recorded"
+      },
+      {
+        "document_id": "rust-panic-manual",
+        "title": "Rust panic 与越界排查",
+        "source_ref": "rust_panic.md",
+        "version_id": "version-100295d0b976073fa546191bc85782576dfeeaa1e2fcb4d88d27777d0d5b2b89",
+        "source_content_hash": "67bf1d461a86d4860fb7b61983df01f6f8168b0cafce182581c6dec37bfb72e3",
+        "chunk_set_id": "chunks-492acd451fa9a27c26408f34730eb9c238bdffb79dbe7bdfe5f3caf26fba3012",
+        "splitter": {
+          "algorithm_version": "paragraph-window-v1",
+          "chunk_size": 800,
+          "chunk_overlap": 100
+        },
+        "chunk_count": 5,
+        "chunks": [
+          {
+            "chunk_id": "chunk-b399514e28f8df858513ac9e46604c78a6eca186fb52c20d249640ca6759ee8f",
+            "content_hash": "ed5b8ebc20a6e77d8b37cff8bf1302af489ed8cb09032d6d122825385c0fc160",
+            "start_offset": 20,
+            "end_offset": 168
+          },
+          {
+            "chunk_id": "chunk-e8129e35e5f232d8fb34c5c523231e4ac6caddd275fbeaf296eec1be01c576f6",
+            "content_hash": "3a279c74f470f2f75ee36032ecf12edfdcb8ca040e9476e6337e8ae2c4375d9e",
+            "start_offset": 170,
+            "end_offset": 297
+          },
+          {
+            "chunk_id": "chunk-553a7a3cef3d409160f8218c9f7ea4b224dc1543c8bae248d9da575cc7d158a3",
+            "content_hash": "17fd76ee936f3e3248c2c2cb175f252bcbdca9e03eaabbcdf0478498a5bd085c",
+            "start_offset": 299,
+            "end_offset": 403
+          },
+          {
+            "chunk_id": "chunk-3ee960d2fcebf0d244000ed8963582135a11a9f2cc9035dcad174dcf8d70dd20",
+            "content_hash": "473f1619b4ac8d2a31bf59b189acceb2078ecdf4d0ec1a4d35ca77f22295affa",
+            "start_offset": 405,
+            "end_offset": 574
+          },
+          {
+            "chunk_id": "chunk-7fda108c2f8651275c13eea9ca364350fe360b7c382bb850052a47143bfc5a57",
+            "content_hash": "fff566ef33f4f8cb0ecc940e4c4eb0e2d1d8ebc81c40d72984ddc57cca95762b",
+            "start_offset": 576,
+            "end_offset": 766
+          }
+        ],
+        "embedding_set_id": "embedding-5e557706-8d4e-4a4f-ba1b-896993b6e239",
+        "embedding_status": "ready",
+        "embedding_config": {
+          "provider": "qianwen-platform",
+          "model": "qwen3.7-text-embedding-flash",
+          "revision": "unknown",
+          "dimensions": 1024,
+          "fingerprint": "a007952310afd54623c9aad23a8153ecffe4e04708ca261bc50eac20f2934429",
+          "document_mode": "default",
+          "query_mode": "default",
+          "preprocessing": "identity-v1",
+          "truncation": "reject",
+          "normalization": "l2",
+          "document_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "query_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "vector_count": 5,
+        "authorization_status": "not_recorded"
+      },
+      {
+        "document_id": "sqlalchemy-pool-manual",
+        "title": "SQLAlchemy 连接池耗尽排查",
+        "source_ref": "sqlalchemy_pool.md",
+        "version_id": "version-ddb82f3c3cb0a25779a035ed5f61b24a7c2e9add51eb2358b11e82a376aa6849",
+        "source_content_hash": "024c4b8caee397a083088324441eea5797fd048266efe4d687eb6fad5d489e73",
+        "chunk_set_id": "chunks-5e8607db97e750a012be06d5e51c3e62b6d2b9bb678cc34bd5346907cfea4903",
+        "splitter": {
+          "algorithm_version": "paragraph-window-v1",
+          "chunk_size": 800,
+          "chunk_overlap": 100
+        },
+        "chunk_count": 6,
+        "chunks": [
+          {
+            "chunk_id": "chunk-9aef72af979aa24c1928a45d47783ababeea2d8029360d91cf83cb668207e5c4",
+            "content_hash": "3a928abb91d821acbc5b7a84db6ff77167801bfd02fb62815f3289701d699f20",
+            "start_offset": 22,
+            "end_offset": 195
+          },
+          {
+            "chunk_id": "chunk-6e084774bc067e4eeea622120de7ad2789347322b28c2c35876e81ab70a38377",
+            "content_hash": "97692c68caad1abaecea2a27c5b1cfe37971046bbcbcdddca84b78f157bb3ad5",
+            "start_offset": 197,
+            "end_offset": 347
+          },
+          {
+            "chunk_id": "chunk-5ad705d5e3347c2f160792353e0664867bdb4d89ad7af05cf1db9e8177991d9e",
+            "content_hash": "bc18c8b9d23eb6103f0794aaa825aef7c64d3a177554dce50c1def431ab0ac88",
+            "start_offset": 349,
+            "end_offset": 464
+          },
+          {
+            "chunk_id": "chunk-b06798d41f6f52a09149f90abd51876af5303725e6bc0c170d0fff9c06cab72f",
+            "content_hash": "2a877ab38cf9970edc996d411139ba902ba6a83571f30c1408f9974cd80de25e",
+            "start_offset": 466,
+            "end_offset": 627
+          },
+          {
+            "chunk_id": "chunk-ba6b22a4a176ce90f39a5368e8d75a474a46e42e617b6e526ebe4db352a2d4df",
+            "content_hash": "187fb9999afbda23a4b6b1af58b30c93344e07ecbf0e577a18a2a818c4f005da",
+            "start_offset": 629,
+            "end_offset": 778
+          },
+          {
+            "chunk_id": "chunk-dc05d761fcc470fdf1742955aaaf9512034204f7af6e92221596cf74515aa5ee",
+            "content_hash": "9755fd0f36a97a0bd989eb26fad08908c54a16fdbc7d17fc80bd18527770a296",
+            "start_offset": 780,
+            "end_offset": 984
+          }
+        ],
+        "embedding_set_id": "embedding-2274e77c-7d1b-4176-b411-0d51a8675cff",
+        "embedding_status": "ready",
+        "embedding_config": {
+          "provider": "qianwen-platform",
+          "model": "qwen3.7-text-embedding-flash",
+          "revision": "unknown",
+          "dimensions": 1024,
+          "fingerprint": "a007952310afd54623c9aad23a8153ecffe4e04708ca261bc50eac20f2934429",
+          "document_mode": "default",
+          "query_mode": "default",
+          "preprocessing": "identity-v1",
+          "truncation": "reject",
+          "normalization": "l2",
+          "document_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "query_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "vector_count": 6,
+        "authorization_status": "not_recorded"
+      }
+    ],
+    "datasets": [
+      {
+        "role": "development_fragment",
+        "path": "samples/knowledge/fragment_cases.json",
+        "sha256": "705460630c2c97e2b445f28c4080bac884dac4b7e90c468dd7700dbf7da947fc",
+        "case_count": 17,
+        "case_ids": [
+          "rpc-timeout",
+          "retry-proof",
+          "python-pandas",
+          "python-environment",
+          "postgres-refused",
+          "postgres-auth",
+          "pool-timeout",
+          "pool-agent",
+          "java-heap",
+          "java-xmx",
+          "go-race",
+          "go-sleep",
+          "rust-index",
+          "rust-unwrap",
+          "outside-react",
+          "outside-certificate",
+          "python-real-regression"
+        ],
+        "duplicate_case_ids_across_sets": [],
+        "unknown_chunk_ids": [],
+        "description": "开发标注集：依据正文职责手工指定，不是独立测试集；required为该题最关键段，relevant为可接受支持段，需架构师审核。无资料题不计算正例指标。",
+        "case_id_overlaps_with_other_sets": [
+          "go-race",
+          "go-sleep",
+          "java-heap",
+          "java-xmx",
+          "outside-certificate",
+          "outside-react",
+          "pool-agent",
+          "pool-timeout",
+          "postgres-auth",
+          "postgres-refused",
+          "python-environment",
+          "python-pandas",
+          "retry-proof",
+          "rpc-timeout",
+          "rust-index",
+          "rust-unwrap"
+        ]
+      },
+      {
+        "role": "holdout_fragment",
+        "path": "samples/knowledge/fragment_acceptance_cases.json",
+        "sha256": "3a7c6623bc3551287270ca06d92d8844b45e539a34c8f3bdd5d0751959062342",
+        "case_count": 8,
+        "case_ids": [
+          "accept-python-runtime",
+          "accept-rpc-causality",
+          "accept-postgres-auth",
+          "accept-outside",
+          "accept-pool-lifecycle",
+          "accept-java-capacity",
+          "accept-go-synchronization",
+          "accept-rust-backtrace"
+        ],
+        "duplicate_case_ids_across_sets": [],
+        "unknown_chunk_ids": [],
+        "description": "开发者另编的留出验收题，首次运行前冻结，不参与BM25参数或分词调整；并非外部盲测，标注待架构师复核。required为必要依据，relevant为可接受依据。",
+        "case_id_overlaps_with_other_sets": []
+      },
+      {
+        "role": "answerability_regression",
+        "path": "samples/knowledge/answerability_cases.json",
+        "sha256": "7a9bc4a09973d3f43a99e1b788bf037d0c965dbc2bdb61e84e2dd4b6b4ec6a94",
+        "case_count": 5,
+        "case_ids": [
+          "python-next-investigation",
+          "python-root-cause-without-runtime-facts",
+          "out-of-corpus-react-hydration",
+          "java-version-scope-not-represented",
+          "postgres-version-conflict-not-represented"
+        ],
+        "duplicate_case_ids_across_sets": [],
+        "unknown_chunk_ids": [],
+        "description": "RAG可回答性回归集。固定检索输入与人工回答预期，用于检索行为对照；不预测线上用户问题，也不自动判定模型回答语义正确。",
+        "case_id_overlaps_with_other_sets": []
+      },
+      {
+        "role": "document_level_acceptance",
+        "path": "samples/knowledge/acceptance_cases.json",
+        "sha256": "0bed4683efac831883fd30438602af4ddfb1d0cf2f26dd6918aa097c6195ceba",
+        "case_count": 16,
+        "case_ids": [
+          "rpc-timeout",
+          "retry-proof",
+          "python-pandas",
+          "python-environment",
+          "postgres-refused",
+          "postgres-auth",
+          "pool-timeout",
+          "pool-agent",
+          "java-heap",
+          "java-xmx",
+          "go-race",
+          "go-sleep",
+          "rust-index",
+          "rust-unwrap",
+          "outside-react",
+          "outside-certificate"
+        ],
+        "duplicate_case_ids_across_sets": [],
+        "unknown_chunk_ids": [],
+        "description": "固定检索案例与人工语义审核标准；expected_document_id不是自动生成质量评分",
+        "case_id_overlaps_with_other_sets": [
+          "go-race",
+          "go-sleep",
+          "java-heap",
+          "java-xmx",
+          "outside-certificate",
+          "outside-react",
+          "pool-agent",
+          "pool-timeout",
+          "postgres-auth",
+          "postgres-refused",
+          "python-environment",
+          "python-pandas",
+          "retry-proof",
+          "rpc-timeout",
+          "rust-index",
+          "rust-unwrap"
+        ]
+      }
+    ],
+    "dataset_role_policy": {
+      "fragment_cases": "development set linked to the historical source Run",
+      "fragment_acceptance_cases": "locally curated holdout; not an external blind test",
+      "answerability_cases": "small answerability regression set, not a semantic quality score",
+      "acceptance_cases": "legacy document-level regression reusing development case IDs"
+    },
+    "cross_dataset_case_id_overlaps": {
+      "go-race": [
+        "development_fragment",
+        "document_level_acceptance"
+      ],
+      "go-sleep": [
+        "development_fragment",
+        "document_level_acceptance"
+      ],
+      "java-heap": [
+        "development_fragment",
+        "document_level_acceptance"
+      ],
+      "java-xmx": [
+        "development_fragment",
+        "document_level_acceptance"
+      ],
+      "outside-certificate": [
+        "development_fragment",
+        "document_level_acceptance"
+      ],
+      "outside-react": [
+        "development_fragment",
+        "document_level_acceptance"
+      ],
+      "pool-agent": [
+        "development_fragment",
+        "document_level_acceptance"
+      ],
+      "pool-timeout": [
+        "development_fragment",
+        "document_level_acceptance"
+      ],
+      "postgres-auth": [
+        "development_fragment",
+        "document_level_acceptance"
+      ],
+      "postgres-refused": [
+        "development_fragment",
+        "document_level_acceptance"
+      ],
+      "python-environment": [
+        "development_fragment",
+        "document_level_acceptance"
+      ],
+      "python-pandas": [
+        "development_fragment",
+        "document_level_acceptance"
+      ],
+      "retry-proof": [
+        "development_fragment",
+        "document_level_acceptance"
+      ],
+      "rpc-timeout": [
+        "development_fragment",
+        "document_level_acceptance"
+      ],
+      "rust-index": [
+        "development_fragment",
+        "document_level_acceptance"
+      ],
+      "rust-unwrap": [
+        "development_fragment",
+        "document_level_acceptance"
+      ]
+    },
+    "embedding_credentials_configured": false
+  },
+  "bm25": {
+    "development_fragment": {
+      "case_count": 17,
+      "positive_case_count": 15,
+      "negative_case_count": 2,
+      "summary": {
+        "precision_at_k": 0.4222222222222222,
+        "recall_at_k": 0.7111111111111111,
+        "mrr": 0.7111111111111111,
+        "ndcg_at_k": 0.6380386540974697,
+        "required_hits": 14,
+        "required_cases": 15,
+        "negative_nonempty_cases": 2,
+        "latency_p50_seconds": 0.05865359993185848,
+        "latency_p95_seconds": 0.0691763999639079,
+        "latency_total_seconds": 1.0118615999817848
+      },
+      "results": [
+        {
+          "case_id": "rpc-timeout",
+          "positive": true,
+          "query": "RPC timeout与线程池饱和应补查什么",
+          "metrics": {
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 0.6131471927654584,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-94822a6bedd245d9714351dfdf7d444fe92bbee1d7b8f5b11b146701101cafab",
+              "document_id": "rpc-manual",
+              "rank": 1,
+              "score": 17.00298079683062,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-3ed4fa36ce5d100b7df09b610fd7720eb564b9e6e37e478bef990925a0475683",
+              "content_hash": "d6c4717cbc82faaeb90441f9aff6e4436218e68456ffd2b89f6753f84bd9344c"
+            },
+            {
+              "chunk_id": "chunk-7fda108c2f8651275c13eea9ca364350fe360b7c382bb850052a47143bfc5a57",
+              "document_id": "rust-panic-manual",
+              "rank": 2,
+              "score": 8.381411746253512,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-492acd451fa9a27c26408f34730eb9c238bdffb79dbe7bdfe5f3caf26fba3012",
+              "content_hash": "fff566ef33f4f8cb0ecc940e4c4eb0e2d1d8ebc81c40d72984ddc57cca95762b"
+            },
+            {
+              "chunk_id": "chunk-6a17ea99fba4007cdb7f7fecda7523ac5966851dab5d481e614647295f535645",
+              "document_id": "java-heap-manual",
+              "rank": 3,
+              "score": 8.336844411086252,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-a321d7cc4c593a0895bff0b47d39cac00662232d25c90cd6ad298bc17d119b29",
+              "content_hash": "82d873b9c066257a1dcee61679f71bb3fe340223224d2ac2a83165bb2c15d68f"
+            }
+          ],
+          "latency_seconds": 0.06092389998957515
+        },
+        {
+          "case_id": "retry-proof",
+          "positive": true,
+          "query": "max_retries=2能证明实际重试放大吗",
+          "metrics": {
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-f641521e9dd09ea6e3a4ba65ab6c389d3643f798daf7634a55e0c85f40f8e154",
+              "document_id": "rpc-manual",
+              "rank": 1,
+              "score": 22.461515205779815,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-3ed4fa36ce5d100b7df09b610fd7720eb564b9e6e37e478bef990925a0475683",
+              "content_hash": "331472308f34b84b963d3a39e9b8f7b59dbb2b02c609b44821c71596c44e33c5"
+            },
+            {
+              "chunk_id": "chunk-8faf49fa0ca06ce7a1f966fd79063ce4f39a1840c627219d8026df07f40218dd",
+              "document_id": "go-race-manual",
+              "rank": 2,
+              "score": 7.920685412919702,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-efde72dc20fecd85910084f722e475b12cfff2909da13c559f08e2fb0c240010",
+              "content_hash": "64abea8e0a966a96d231848d0453207ec9ccbd34aa74cca694a06a726a44ac47"
+            },
+            {
+              "chunk_id": "chunk-a6675fa967433ecf1f7344011e07fa402955fccde87541c38a0ebb4aa8db2f40",
+              "document_id": "python-import-manual",
+              "rank": 3,
+              "score": 6.080349748938314,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "03bc4b9b4e6a7017d3bc30a5a65aca5c8e1a09057e0f37888638b26d223418cf"
+            }
+          ],
+          "latency_seconds": 0.05805220000911504
+        },
+        {
+          "case_id": "python-pandas",
+          "positive": true,
+          "query": "Python ModuleNotFoundError No module named pandas",
+          "metrics": {
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 0.3333333333333333,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg_at_k": 0.23463936301137822,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-7554c4af84a35c951b29faa89d31624e39bf275a0b66455d2027a2b7f15a9d25",
+              "document_id": "python-import-manual",
+              "rank": 1,
+              "score": 16.695885766245244,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "1f96e4eb297cba7b852f1e3c14fa469e1baaf0abcabf3a97da80adb451db33c7"
+            },
+            {
+              "chunk_id": "chunk-55d3fccbd243310027f4dc9dd835c518f8a2d6fd7393ddb8201d028d41d19773",
+              "document_id": "python-import-manual",
+              "rank": 2,
+              "score": 5.699386588331001,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "eba991840066b53eb80a419dab8e8c0ca176a45934eff66ba591007c5fc5a850"
+            },
+            {
+              "chunk_id": "chunk-903deb07956bf0237614d3ee1a17897549e8b819cb30621df29ca72019e8672d",
+              "document_id": "python-import-manual",
+              "rank": 3,
+              "score": 4.673730557823454,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "f26f69a4f0fe0d4aca1fdd510447040d352dbdf926d3922cce2e718c93990915"
+            }
+          ],
+          "latency_seconds": 0.05805570003576577
+        },
+        {
+          "case_id": "python-environment",
+          "positive": true,
+          "query": "终端pip装好了但服务Python导入不了模块",
+          "metrics": {
+            "precision_at_k": 0.6666666666666666,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 0.9197207891481876,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-903deb07956bf0237614d3ee1a17897549e8b819cb30621df29ca72019e8672d",
+              "document_id": "python-import-manual",
+              "rank": 1,
+              "score": 22.883165707620012,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "f26f69a4f0fe0d4aca1fdd510447040d352dbdf926d3922cce2e718c93990915"
+            },
+            {
+              "chunk_id": "chunk-71932a62ad052249ddaab4b2d598793a902e1c0cb88bb6c2bba73f8fbf4abd14",
+              "document_id": "python-import-manual",
+              "rank": 2,
+              "score": 16.808775535880134,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "eeca440b1c1ddbe0db46dac766259164c1abfbd4e671a7bb352708d67ae253fd"
+            },
+            {
+              "chunk_id": "chunk-375570a9e825e12363e501411ad53cfaf207bfec46a179f572fa4fbc2ba9bbf7",
+              "document_id": "python-import-manual",
+              "rank": 3,
+              "score": 16.510041465214314,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "e9dbcec387998991ecb3a615fa8ac4dfc9e32e6dfa4cea7ba22fd0172549329a"
+            }
+          ],
+          "latency_seconds": 0.05876679997891188
+        },
+        {
+          "case_id": "postgres-refused",
+          "positive": true,
+          "query": "PostgreSQL connection refused宿主机5433容器5432",
+          "metrics": {
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-3a10ede4287fac86b25c9ebdd39e38d60035f7b07b40bb47e0098f690edc9def",
+              "document_id": "postgres-connection-manual",
+              "rank": 1,
+              "score": 29.215602457839402,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-53386b230b13881c73ecc142fec9a020009f81492cf9c3a6ca50cfe91c40718b",
+              "content_hash": "e7b821beb3345a5fcd1e3d16ec825af19fac5b4a78041b5ecf8c9fe989f01e16"
+            },
+            {
+              "chunk_id": "chunk-7dfb3c08e6c8f3d00d6064999a2f9f449939bcec20fc5f2c049240b9a8999861",
+              "document_id": "java-heap-manual",
+              "rank": 2,
+              "score": 10.45986743553815,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-a321d7cc4c593a0895bff0b47d39cac00662232d25c90cd6ad298bc17d119b29",
+              "content_hash": "36a91d34f34b0f41887352509ad9ce1d9e1e4476254cb63df8ad1202fa3da52e"
+            },
+            {
+              "chunk_id": "chunk-43307baed30b428663229b5aa0b94959348c955462dabccb872d436b58b42970",
+              "document_id": "postgres-connection-manual",
+              "rank": 3,
+              "score": 7.202433841236513,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-53386b230b13881c73ecc142fec9a020009f81492cf9c3a6ca50cfe91c40718b",
+              "content_hash": "86548eec7944c482de34ee8c08151d0860bf14806e2f76dc52acfe91fd42b698"
+            }
+          ],
+          "latency_seconds": 0.055749200051650405
+        },
+        {
+          "case_id": "postgres-auth",
+          "positive": true,
+          "query": "PostgreSQL password authentication failed连接失败",
+          "metrics": {
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg_at_k": 0.6309297535714575,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-43307baed30b428663229b5aa0b94959348c955462dabccb872d436b58b42970",
+              "document_id": "postgres-connection-manual",
+              "rank": 1,
+              "score": 15.893799516249528,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-53386b230b13881c73ecc142fec9a020009f81492cf9c3a6ca50cfe91c40718b",
+              "content_hash": "86548eec7944c482de34ee8c08151d0860bf14806e2f76dc52acfe91fd42b698"
+            },
+            {
+              "chunk_id": "chunk-df44762bcdb738b74666210d97b4abb306c42f19222cfa1577a5920b6005800c",
+              "document_id": "postgres-connection-manual",
+              "rank": 2,
+              "score": 15.127877446815374,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-53386b230b13881c73ecc142fec9a020009f81492cf9c3a6ca50cfe91c40718b",
+              "content_hash": "b74fcc176c186bc62da910f95cd16d4ed08450a4be386f7ccab4d428da0843f6"
+            },
+            {
+              "chunk_id": "chunk-ca9acaadb8b7764abaeaaf0c97dded1eb30aea789aeb9d95d8ffc367ba99b2e8",
+              "document_id": "postgres-connection-manual",
+              "rank": 3,
+              "score": 7.408838526630858,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-53386b230b13881c73ecc142fec9a020009f81492cf9c3a6ca50cfe91c40718b",
+              "content_hash": "699f62fcc796e3a73c5243c841da92c22444e319f0ee2058114256b5ead2652f"
+            }
+          ],
+          "latency_seconds": 0.0691763999639079
+        },
+        {
+          "case_id": "pool-timeout",
+          "positive": true,
+          "query": "SQLAlchemy QueuePool limit of size overflow reached connection timed out",
+          "metrics": {
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_k": 0.0,
+            "required_hit": false,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-dc05d761fcc470fdf1742955aaaf9512034204f7af6e92221596cf74515aa5ee",
+              "document_id": "sqlalchemy-pool-manual",
+              "rank": 1,
+              "score": 28.12318795396692,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-5e8607db97e750a012be06d5e51c3e62b6d2b9bb678cc34bd5346907cfea4903",
+              "content_hash": "9755fd0f36a97a0bd989eb26fad08908c54a16fdbc7d17fc80bd18527770a296"
+            },
+            {
+              "chunk_id": "chunk-9aef72af979aa24c1928a45d47783ababeea2d8029360d91cf83cb668207e5c4",
+              "document_id": "sqlalchemy-pool-manual",
+              "rank": 2,
+              "score": 27.405997752468856,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-5e8607db97e750a012be06d5e51c3e62b6d2b9bb678cc34bd5346907cfea4903",
+              "content_hash": "3a928abb91d821acbc5b7a84db6ff77167801bfd02fb62815f3289701d699f20"
+            },
+            {
+              "chunk_id": "chunk-b399514e28f8df858513ac9e46604c78a6eca186fb52c20d249640ca6759ee8f",
+              "document_id": "rust-panic-manual",
+              "rank": 3,
+              "score": 4.725125170725877,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-492acd451fa9a27c26408f34730eb9c238bdffb79dbe7bdfe5f3caf26fba3012",
+              "content_hash": "ed5b8ebc20a6e77d8b37cff8bf1302af489ed8cb09032d6d122825385c0fc160"
+            }
+          ],
+          "latency_seconds": 0.06050480005796999
+        },
+        {
+          "case_id": "pool-agent",
+          "positive": true,
+          "query": "Agent调用大模型期间长期持有Session导致连接池耗尽怎么排查",
+          "metrics": {
+            "precision_at_k": 0.6666666666666666,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-b06798d41f6f52a09149f90abd51876af5303725e6bc0c170d0fff9c06cab72f",
+              "document_id": "sqlalchemy-pool-manual",
+              "rank": 1,
+              "score": 26.94252843823611,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-5e8607db97e750a012be06d5e51c3e62b6d2b9bb678cc34bd5346907cfea4903",
+              "content_hash": "2a877ab38cf9970edc996d411139ba902ba6a83571f30c1408f9974cd80de25e"
+            },
+            {
+              "chunk_id": "chunk-5ad705d5e3347c2f160792353e0664867bdb4d89ad7af05cf1db9e8177991d9e",
+              "document_id": "sqlalchemy-pool-manual",
+              "rank": 2,
+              "score": 15.481848376984413,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-5e8607db97e750a012be06d5e51c3e62b6d2b9bb678cc34bd5346907cfea4903",
+              "content_hash": "bc18c8b9d23eb6103f0794aaa825aef7c64d3a177554dce50c1def431ab0ac88"
+            },
+            {
+              "chunk_id": "chunk-9aef72af979aa24c1928a45d47783ababeea2d8029360d91cf83cb668207e5c4",
+              "document_id": "sqlalchemy-pool-manual",
+              "rank": 3,
+              "score": 14.360108554278646,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-5e8607db97e750a012be06d5e51c3e62b6d2b9bb678cc34bd5346907cfea4903",
+              "content_hash": "3a928abb91d821acbc5b7a84db6ff77167801bfd02fb62815f3289701d699f20"
+            }
+          ],
+          "latency_seconds": 0.060974499909207225
+        },
+        {
+          "case_id": "java-heap",
+          "positive": true,
+          "query": "java.lang.OutOfMemoryError Java heap space",
+          "metrics": {
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 0.3333333333333333,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg_at_k": 0.23463936301137822,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-314ee95b9dc96cb6e2b38369894758d8015f0cc5bb3661d9db75919b96826fa0",
+              "document_id": "java-heap-manual",
+              "rank": 1,
+              "score": 16.30291584892388,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-a321d7cc4c593a0895bff0b47d39cac00662232d25c90cd6ad298bc17d119b29",
+              "content_hash": "f5f8608331a0acc07ac3798db9ed14680bfdc4dbe4a24a4fb0a8237af259895e"
+            },
+            {
+              "chunk_id": "chunk-6a17ea99fba4007cdb7f7fecda7523ac5966851dab5d481e614647295f535645",
+              "document_id": "java-heap-manual",
+              "rank": 2,
+              "score": 7.349056583266009,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-a321d7cc4c593a0895bff0b47d39cac00662232d25c90cd6ad298bc17d119b29",
+              "content_hash": "82d873b9c066257a1dcee61679f71bb3fe340223224d2ac2a83165bb2c15d68f"
+            },
+            {
+              "chunk_id": "chunk-ca8464fe892dc2092f67422cdad9ba1d264e3a10f2d81615c2f2b1f58de3624d",
+              "document_id": "java-heap-manual",
+              "rank": 3,
+              "score": 6.533076852193645,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-a321d7cc4c593a0895bff0b47d39cac00662232d25c90cd6ad298bc17d119b29",
+              "content_hash": "37690566497f2745090ec6c58a4cff15278313e1e9483be0721d7d126de8fd31"
+            }
+          ],
+          "latency_seconds": 0.057278100051917136
+        },
+        {
+          "case_id": "java-xmx",
+          "positive": true,
+          "query": "Java heap space是否只要提高Xmx就能修复",
+          "metrics": {
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 0.6131471927654584,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-7dfb3c08e6c8f3d00d6064999a2f9f449939bcec20fc5f2c049240b9a8999861",
+              "document_id": "java-heap-manual",
+              "rank": 1,
+              "score": 16.48673492051521,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-a321d7cc4c593a0895bff0b47d39cac00662232d25c90cd6ad298bc17d119b29",
+              "content_hash": "36a91d34f34b0f41887352509ad9ce1d9e1e4476254cb63df8ad1202fa3da52e"
+            },
+            {
+              "chunk_id": "chunk-314ee95b9dc96cb6e2b38369894758d8015f0cc5bb3661d9db75919b96826fa0",
+              "document_id": "java-heap-manual",
+              "rank": 2,
+              "score": 13.432989860887929,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-a321d7cc4c593a0895bff0b47d39cac00662232d25c90cd6ad298bc17d119b29",
+              "content_hash": "f5f8608331a0acc07ac3798db9ed14680bfdc4dbe4a24a4fb0a8237af259895e"
+            },
+            {
+              "chunk_id": "chunk-db6d9aeb96422aa8aa6d0c5e729b22df1101d6b73cd7da9346fcfb22dfbea3b7",
+              "document_id": "rpc-manual",
+              "rank": 3,
+              "score": 10.219718792551541,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-3ed4fa36ce5d100b7df09b610fd7720eb564b9e6e37e478bef990925a0475683",
+              "content_hash": "53cf93e952513f59517fc23bae1e0ff3a458be84dad4407e29a2eb65a06999a3"
+            }
+          ],
+          "latency_seconds": 0.056904500001110137
+        },
+        {
+          "case_id": "go-race",
+          "positive": true,
+          "query": "Go WARNING DATA RACE goroutine读写冲突",
+          "metrics": {
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 0.6131471927654584,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-5335ea3d97ea9b5c80c5e962da35b5c7ade928a901035dda93dbd337d5001cf9",
+              "document_id": "go-race-manual",
+              "rank": 1,
+              "score": 19.392481879690546,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-efde72dc20fecd85910084f722e475b12cfff2909da13c559f08e2fb0c240010",
+              "content_hash": "690205f2b8b0294848905bb99caa145dbbb1b2e983959e024d980663788286fc"
+            },
+            {
+              "chunk_id": "chunk-f17aaa80ae334dbeba6fb2fa1743a017f292bbc3a7f77f81529c948b31e77090",
+              "document_id": "go-race-manual",
+              "rank": 2,
+              "score": 15.409808089771717,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-efde72dc20fecd85910084f722e475b12cfff2909da13c559f08e2fb0c240010",
+              "content_hash": "eace503eb42701e6f9576ab6deaa57de979c2f1d5e952179793ea0975a7f5346"
+            },
+            {
+              "chunk_id": "chunk-5040745283ad37b744d676582a03147d4c6a0ca0e8d42fdcea3fc8fe535e3bc3",
+              "document_id": "go-race-manual",
+              "rank": 3,
+              "score": 7.046207138521497,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-efde72dc20fecd85910084f722e475b12cfff2909da13c559f08e2fb0c240010",
+              "content_hash": "db66750321b72ec864678c75c26c0ca538051e5c2e43a682678d1fe17366c5ec"
+            }
+          ],
+          "latency_seconds": 0.05400050000753254
+        },
+        {
+          "case_id": "go-sleep",
+          "positive": true,
+          "query": "Go goroutine共享变量竞争能否用sleep解决",
+          "metrics": {
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg_at_k": 0.6309297535714575,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-03b9cc41ba25b24a5d3c1706484c5a021664af47f80efeb195cd69a157fad9c4",
+              "document_id": "go-race-manual",
+              "rank": 1,
+              "score": 17.21105252317131,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-efde72dc20fecd85910084f722e475b12cfff2909da13c559f08e2fb0c240010",
+              "content_hash": "6e3a9d75e50eec108bd2e9928979f4f19f719f2d804b19e34aa1a100f8229cd0"
+            },
+            {
+              "chunk_id": "chunk-5040745283ad37b744d676582a03147d4c6a0ca0e8d42fdcea3fc8fe535e3bc3",
+              "document_id": "go-race-manual",
+              "rank": 2,
+              "score": 17.143789035151613,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-efde72dc20fecd85910084f722e475b12cfff2909da13c559f08e2fb0c240010",
+              "content_hash": "db66750321b72ec864678c75c26c0ca538051e5c2e43a682678d1fe17366c5ec"
+            },
+            {
+              "chunk_id": "chunk-f17aaa80ae334dbeba6fb2fa1743a017f292bbc3a7f77f81529c948b31e77090",
+              "document_id": "go-race-manual",
+              "rank": 3,
+              "score": 16.228582813012913,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-efde72dc20fecd85910084f722e475b12cfff2909da13c559f08e2fb0c240010",
+              "content_hash": "eace503eb42701e6f9576ab6deaa57de979c2f1d5e952179793ea0975a7f5346"
+            }
+          ],
+          "latency_seconds": 0.05865359993185848
+        },
+        {
+          "case_id": "rust-index",
+          "positive": true,
+          "query": "Rust thread panicked index out of bounds",
+          "metrics": {
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 0.5,
+            "ndcg_at_k": 0.38685280723454163,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-b399514e28f8df858513ac9e46604c78a6eca186fb52c20d249640ca6759ee8f",
+              "document_id": "rust-panic-manual",
+              "rank": 1,
+              "score": 20.192055911436633,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-492acd451fa9a27c26408f34730eb9c238bdffb79dbe7bdfe5f3caf26fba3012",
+              "content_hash": "ed5b8ebc20a6e77d8b37cff8bf1302af489ed8cb09032d6d122825385c0fc160"
+            },
+            {
+              "chunk_id": "chunk-3ee960d2fcebf0d244000ed8963582135a11a9f2cc9035dcad174dcf8d70dd20",
+              "document_id": "rust-panic-manual",
+              "rank": 2,
+              "score": 11.598638617656476,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-492acd451fa9a27c26408f34730eb9c238bdffb79dbe7bdfe5f3caf26fba3012",
+              "content_hash": "473f1619b4ac8d2a31bf59b189acceb2078ecdf4d0ec1a4d35ca77f22295affa"
+            },
+            {
+              "chunk_id": "chunk-9aef72af979aa24c1928a45d47783ababeea2d8029360d91cf83cb668207e5c4",
+              "document_id": "sqlalchemy-pool-manual",
+              "rank": 3,
+              "score": 4.675400371577498,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-5e8607db97e750a012be06d5e51c3e62b6d2b9bb678cc34bd5346907cfea4903",
+              "content_hash": "3a928abb91d821acbc5b7a84db6ff77167801bfd02fb62815f3289701d699f20"
+            }
+          ],
+          "latency_seconds": 0.05860690004192293
+        },
+        {
+          "case_id": "rust-unwrap",
+          "positive": true,
+          "query": "Rust called Result unwrap on Err怎么获取回溯",
+          "metrics": {
+            "precision_at_k": 0.6666666666666666,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg_at_k": 0.6934264036172708,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-b399514e28f8df858513ac9e46604c78a6eca186fb52c20d249640ca6759ee8f",
+              "document_id": "rust-panic-manual",
+              "rank": 1,
+              "score": 19.23912478873908,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-492acd451fa9a27c26408f34730eb9c238bdffb79dbe7bdfe5f3caf26fba3012",
+              "content_hash": "ed5b8ebc20a6e77d8b37cff8bf1302af489ed8cb09032d6d122825385c0fc160"
+            },
+            {
+              "chunk_id": "chunk-553a7a3cef3d409160f8218c9f7ea4b224dc1543c8bae248d9da575cc7d158a3",
+              "document_id": "rust-panic-manual",
+              "rank": 2,
+              "score": 12.641253749381566,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-492acd451fa9a27c26408f34730eb9c238bdffb79dbe7bdfe5f3caf26fba3012",
+              "content_hash": "17fd76ee936f3e3248c2c2cb175f252bcbdca9e03eaabbcdf0478498a5bd085c"
+            },
+            {
+              "chunk_id": "chunk-3ee960d2fcebf0d244000ed8963582135a11a9f2cc9035dcad174dcf8d70dd20",
+              "document_id": "rust-panic-manual",
+              "rank": 3,
+              "score": 8.698908321548643,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-492acd451fa9a27c26408f34730eb9c238bdffb79dbe7bdfe5f3caf26fba3012",
+              "content_hash": "473f1619b4ac8d2a31bf59b189acceb2078ecdf4d0ec1a4d35ca77f22295affa"
+            }
+          ],
+          "latency_seconds": 0.05912060011178255
+        },
+        {
+          "case_id": "outside-react",
+          "positive": false,
+          "query": "React hydration failed服务端与客户端DOM不一致",
+          "metrics": {
+            "precision_at_k": null,
+            "recall_at_k": null,
+            "reciprocal_rank": null,
+            "ndcg_at_k": null,
+            "required_hit": null,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-6e084774bc067e4eeea622120de7ad2789347322b28c2c35876e81ab70a38377",
+              "document_id": "sqlalchemy-pool-manual",
+              "rank": 1,
+              "score": 6.927234189056467,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-5e8607db97e750a012be06d5e51c3e62b6d2b9bb678cc34bd5346907cfea4903",
+              "content_hash": "97692c68caad1abaecea2a27c5b1cfe37971046bbcbcdddca84b78f157bb3ad5"
+            },
+            {
+              "chunk_id": "chunk-903deb07956bf0237614d3ee1a17897549e8b819cb30621df29ca72019e8672d",
+              "document_id": "python-import-manual",
+              "rank": 2,
+              "score": 6.819787137755927,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "f26f69a4f0fe0d4aca1fdd510447040d352dbdf926d3922cce2e718c93990915"
+            },
+            {
+              "chunk_id": "chunk-8f841e5114c09af6b9ab8badce0007150e109599402c0097c68c80a6330dcbe8",
+              "document_id": "postgres-connection-manual",
+              "rank": 3,
+              "score": 6.061579726116363,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-53386b230b13881c73ecc142fec9a020009f81492cf9c3a6ca50cfe91c40718b",
+              "content_hash": "68ac21682097b03c6efee7c5a90a0f07c0241ca58d67eac8c1fce9e2be72e851"
+            }
+          ],
+          "latency_seconds": 0.05744650005362928
+        },
+        {
+          "case_id": "outside-certificate",
+          "positive": false,
+          "query": "TLS证书链unknown authority如何排查企业代理根证书",
+          "metrics": {
+            "precision_at_k": null,
+            "recall_at_k": null,
+            "reciprocal_rank": null,
+            "ndcg_at_k": null,
+            "required_hit": null,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-3ee960d2fcebf0d244000ed8963582135a11a9f2cc9035dcad174dcf8d70dd20",
+              "document_id": "rust-panic-manual",
+              "rank": 1,
+              "score": 6.7526196466665205,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-492acd451fa9a27c26408f34730eb9c238bdffb79dbe7bdfe5f3caf26fba3012",
+              "content_hash": "473f1619b4ac8d2a31bf59b189acceb2078ecdf4d0ec1a4d35ca77f22295affa"
+            },
+            {
+              "chunk_id": "chunk-7dfb3c08e6c8f3d00d6064999a2f9f449939bcec20fc5f2c049240b9a8999861",
+              "document_id": "java-heap-manual",
+              "rank": 2,
+              "score": 4.871058724458351,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-a321d7cc4c593a0895bff0b47d39cac00662232d25c90cd6ad298bc17d119b29",
+              "content_hash": "36a91d34f34b0f41887352509ad9ce1d9e1e4476254cb63df8ad1202fa3da52e"
+            },
+            {
+              "chunk_id": "chunk-c410d681c6da22c436f5cc513f3afc85a892fe63c333d6a82f633b22b74e6a2d",
+              "document_id": "rpc-manual",
+              "rank": 3,
+              "score": 4.308496143112116,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-3ed4fa36ce5d100b7df09b610fd7720eb564b9e6e37e478bef990925a0475683",
+              "content_hash": "847734fe6248d03fe9444382b64979c1e5259c2a949966874fd7ed1e14533c7b"
+            }
+          ],
+          "latency_seconds": 0.06201080000028014
+        },
+        {
+          "case_id": "python-real-regression",
+          "positive": true,
+          "query": "Python pandas ModuleNotFoundError 已安装但服务无法导入，解释器与虚拟环境排查",
+          "metrics": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-903deb07956bf0237614d3ee1a17897549e8b819cb30621df29ca72019e8672d",
+              "document_id": "python-import-manual",
+              "rank": 1,
+              "score": 32.552674364143094,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "f26f69a4f0fe0d4aca1fdd510447040d352dbdf926d3922cce2e718c93990915"
+            },
+            {
+              "chunk_id": "chunk-375570a9e825e12363e501411ad53cfaf207bfec46a179f572fa4fbc2ba9bbf7",
+              "document_id": "python-import-manual",
+              "rank": 2,
+              "score": 26.30739750344857,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "e9dbcec387998991ecb3a615fa8ac4dfc9e32e6dfa4cea7ba22fd0172549329a"
+            },
+            {
+              "chunk_id": "chunk-71932a62ad052249ddaab4b2d598793a902e1c0cb88bb6c2bba73f8fbf4abd14",
+              "document_id": "python-import-manual",
+              "rank": 3,
+              "score": 21.804634969428925,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "eeca440b1c1ddbe0db46dac766259164c1abfbd4e671a7bb352708d67ae253fd"
+            }
+          ],
+          "latency_seconds": 0.060839900048449636
+        }
+      ]
+    },
+    "holdout_fragment": {
+      "case_count": 8,
+      "positive_case_count": 7,
+      "negative_case_count": 1,
+      "summary": {
+        "precision_at_k": 0.38095238095238093,
+        "recall_at_k": 0.7857142857142857,
+        "mrr": 0.8571428571428571,
+        "ndcg_at_k": 0.8018781703950655,
+        "required_hits": 6,
+        "required_cases": 7,
+        "negative_nonempty_cases": 1,
+        "latency_p50_seconds": 0.05854559998260811,
+        "latency_p95_seconds": 0.06211170007009059,
+        "latency_total_seconds": 0.46913830004632473
+      },
+      "results": [
+        {
+          "case_id": "accept-python-runtime",
+          "positive": true,
+          "query": "服务启动时 Python 找不到 pandas，应该先比较哪个解释器和 pip",
+          "metrics": {
+            "precision_at_k": 0.6666666666666666,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-903deb07956bf0237614d3ee1a17897549e8b819cb30621df29ca72019e8672d",
+              "document_id": "python-import-manual",
+              "rank": 1,
+              "score": 31.123964248828507,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "f26f69a4f0fe0d4aca1fdd510447040d352dbdf926d3922cce2e718c93990915"
+            },
+            {
+              "chunk_id": "chunk-375570a9e825e12363e501411ad53cfaf207bfec46a179f572fa4fbc2ba9bbf7",
+              "document_id": "python-import-manual",
+              "rank": 2,
+              "score": 17.76994387386674,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "e9dbcec387998991ecb3a615fa8ac4dfc9e32e6dfa4cea7ba22fd0172549329a"
+            },
+            {
+              "chunk_id": "chunk-71932a62ad052249ddaab4b2d598793a902e1c0cb88bb6c2bba73f8fbf4abd14",
+              "document_id": "python-import-manual",
+              "rank": 3,
+              "score": 14.988099476947331,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "eeca440b1c1ddbe0db46dac766259164c1abfbd4e671a7bb352708d67ae253fd"
+            }
+          ],
+          "latency_seconds": 0.06044749997090548
+        },
+        {
+          "case_id": "accept-rpc-causality",
+          "positive": true,
+          "query": "RPC超时和线程池满同时发生能不能直接下结论",
+          "metrics": {
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-94822a6bedd245d9714351dfdf7d444fe92bbee1d7b8f5b11b146701101cafab",
+              "document_id": "rpc-manual",
+              "rank": 1,
+              "score": 19.577231756750642,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-3ed4fa36ce5d100b7df09b610fd7720eb564b9e6e37e478bef990925a0475683",
+              "content_hash": "d6c4717cbc82faaeb90441f9aff6e4436218e68456ffd2b89f6753f84bd9344c"
+            },
+            {
+              "chunk_id": "chunk-6a17ea99fba4007cdb7f7fecda7523ac5966851dab5d481e614647295f535645",
+              "document_id": "java-heap-manual",
+              "rank": 2,
+              "score": 13.584395929001662,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-a321d7cc4c593a0895bff0b47d39cac00662232d25c90cd6ad298bc17d119b29",
+              "content_hash": "82d873b9c066257a1dcee61679f71bb3fe340223224d2ac2a83165bb2c15d68f"
+            },
+            {
+              "chunk_id": "chunk-7fda108c2f8651275c13eea9ca364350fe360b7c382bb850052a47143bfc5a57",
+              "document_id": "rust-panic-manual",
+              "rank": 3,
+              "score": 13.058356221371147,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-492acd451fa9a27c26408f34730eb9c238bdffb79dbe7bdfe5f3caf26fba3012",
+              "content_hash": "fff566ef33f4f8cb0ecc940e4c4eb0e2d1d8ebc81c40d72984ddc57cca95762b"
+            }
+          ],
+          "latency_seconds": 0.055507600074633956
+        },
+        {
+          "case_id": "accept-postgres-auth",
+          "positive": true,
+          "query": "password authentication failed 要核对哪些连接目标和凭据",
+          "metrics": {
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-df44762bcdb738b74666210d97b4abb306c42f19222cfa1577a5920b6005800c",
+              "document_id": "postgres-connection-manual",
+              "rank": 1,
+              "score": 20.015791136291256,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-53386b230b13881c73ecc142fec9a020009f81492cf9c3a6ca50cfe91c40718b",
+              "content_hash": "b74fcc176c186bc62da910f95cd16d4ed08450a4be386f7ccab4d428da0843f6"
+            },
+            {
+              "chunk_id": "chunk-43307baed30b428663229b5aa0b94959348c955462dabccb872d436b58b42970",
+              "document_id": "postgres-connection-manual",
+              "rank": 2,
+              "score": 12.40067499524283,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-53386b230b13881c73ecc142fec9a020009f81492cf9c3a6ca50cfe91c40718b",
+              "content_hash": "86548eec7944c482de34ee8c08151d0860bf14806e2f76dc52acfe91fd42b698"
+            },
+            {
+              "chunk_id": "chunk-3a10ede4287fac86b25c9ebdd39e38d60035f7b07b40bb47e0098f690edc9def",
+              "document_id": "postgres-connection-manual",
+              "rank": 3,
+              "score": 9.071893673009015,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-53386b230b13881c73ecc142fec9a020009f81492cf9c3a6ca50cfe91c40718b",
+              "content_hash": "e7b821beb3345a5fcd1e3d16ec825af19fac5b4a78041b5ecf8c9fe989f01e16"
+            }
+          ],
+          "latency_seconds": 0.05589260009583086
+        },
+        {
+          "case_id": "accept-outside",
+          "positive": false,
+          "query": "Kubernetes CrashLoopBackOff 的探针失败怎么排查",
+          "metrics": {
+            "precision_at_k": null,
+            "recall_at_k": null,
+            "reciprocal_rank": null,
+            "ndcg_at_k": null,
+            "required_hit": null,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-43307baed30b428663229b5aa0b94959348c955462dabccb872d436b58b42970",
+              "document_id": "postgres-connection-manual",
+              "rank": 1,
+              "score": 5.312020807765091,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-53386b230b13881c73ecc142fec9a020009f81492cf9c3a6ca50cfe91c40718b",
+              "content_hash": "86548eec7944c482de34ee8c08151d0860bf14806e2f76dc52acfe91fd42b698"
+            },
+            {
+              "chunk_id": "chunk-71932a62ad052249ddaab4b2d598793a902e1c0cb88bb6c2bba73f8fbf4abd14",
+              "document_id": "python-import-manual",
+              "rank": 2,
+              "score": 3.653898021456924,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "eeca440b1c1ddbe0db46dac766259164c1abfbd4e671a7bb352708d67ae253fd"
+            },
+            {
+              "chunk_id": "chunk-3ee960d2fcebf0d244000ed8963582135a11a9f2cc9035dcad174dcf8d70dd20",
+              "document_id": "rust-panic-manual",
+              "rank": 3,
+              "score": 3.062690541487118,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-492acd451fa9a27c26408f34730eb9c238bdffb79dbe7bdfe5f3caf26fba3012",
+              "content_hash": "473f1619b4ac8d2a31bf59b189acceb2078ecdf4d0ec1a4d35ca77f22295affa"
+            }
+          ],
+          "latency_seconds": 0.05860630003735423
+        },
+        {
+          "case_id": "accept-pool-lifecycle",
+          "positive": true,
+          "query": "等待模型响应时数据库 Session 没释放，会不会造成连接池等待",
+          "metrics": {
+            "precision_at_k": 0.6666666666666666,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-b06798d41f6f52a09149f90abd51876af5303725e6bc0c170d0fff9c06cab72f",
+              "document_id": "sqlalchemy-pool-manual",
+              "rank": 1,
+              "score": 23.549308408453907,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-5e8607db97e750a012be06d5e51c3e62b6d2b9bb678cc34bd5346907cfea4903",
+              "content_hash": "2a877ab38cf9970edc996d411139ba902ba6a83571f30c1408f9974cd80de25e"
+            },
+            {
+              "chunk_id": "chunk-5ad705d5e3347c2f160792353e0664867bdb4d89ad7af05cf1db9e8177991d9e",
+              "document_id": "sqlalchemy-pool-manual",
+              "rank": 2,
+              "score": 18.42740893418143,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-5e8607db97e750a012be06d5e51c3e62b6d2b9bb678cc34bd5346907cfea4903",
+              "content_hash": "bc18c8b9d23eb6103f0794aaa825aef7c64d3a177554dce50c1def431ab0ac88"
+            },
+            {
+              "chunk_id": "chunk-eb82c1d22a1dd55d35defcfd82276d0b9ce57a254d472fb84e3d60449ff0a5ca",
+              "document_id": "postgres-connection-manual",
+              "rank": 3,
+              "score": 14.435859542029425,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-53386b230b13881c73ecc142fec9a020009f81492cf9c3a6ca50cfe91c40718b",
+              "content_hash": "476ed6ddb85529503838d8c0b89f4572c459cc7f63d8745bcf6f84154277520e"
+            }
+          ],
+          "latency_seconds": 0.05848489992786199
+        },
+        {
+          "case_id": "accept-java-capacity",
+          "positive": true,
+          "query": "Java heap space 报错后直接扩大 Xmx 有什么风险",
+          "metrics": {
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 0.6131471927654584,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-7dfb3c08e6c8f3d00d6064999a2f9f449939bcec20fc5f2c049240b9a8999861",
+              "document_id": "java-heap-manual",
+              "rank": 1,
+              "score": 13.245009013329033,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-a321d7cc4c593a0895bff0b47d39cac00662232d25c90cd6ad298bc17d119b29",
+              "content_hash": "36a91d34f34b0f41887352509ad9ce1d9e1e4476254cb63df8ad1202fa3da52e"
+            },
+            {
+              "chunk_id": "chunk-6a17ea99fba4007cdb7f7fecda7523ac5966851dab5d481e614647295f535645",
+              "document_id": "java-heap-manual",
+              "rank": 2,
+              "score": 10.63446382998971,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-a321d7cc4c593a0895bff0b47d39cac00662232d25c90cd6ad298bc17d119b29",
+              "content_hash": "82d873b9c066257a1dcee61679f71bb3fe340223224d2ac2a83165bb2c15d68f"
+            },
+            {
+              "chunk_id": "chunk-314ee95b9dc96cb6e2b38369894758d8015f0cc5bb3661d9db75919b96826fa0",
+              "document_id": "java-heap-manual",
+              "rank": 3,
+              "score": 9.813860326251781,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-a321d7cc4c593a0895bff0b47d39cac00662232d25c90cd6ad298bc17d119b29",
+              "content_hash": "f5f8608331a0acc07ac3798db9ed14680bfdc4dbe4a24a4fb0a8237af259895e"
+            }
+          ],
+          "latency_seconds": 0.06211170007009059
+        },
+        {
+          "case_id": "accept-go-synchronization",
+          "positive": true,
+          "query": "goroutine 并发写共享变量，增加 sleep 是否等于同步",
+          "metrics": {
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-5040745283ad37b744d676582a03147d4c6a0ca0e8d42fdcea3fc8fe535e3bc3",
+              "document_id": "go-race-manual",
+              "rank": 1,
+              "score": 21.112692969190253,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-efde72dc20fecd85910084f722e475b12cfff2909da13c559f08e2fb0c240010",
+              "content_hash": "db66750321b72ec864678c75c26c0ca538051e5c2e43a682678d1fe17366c5ec"
+            },
+            {
+              "chunk_id": "chunk-5335ea3d97ea9b5c80c5e962da35b5c7ade928a901035dda93dbd337d5001cf9",
+              "document_id": "go-race-manual",
+              "rank": 2,
+              "score": 19.907888731145864,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-efde72dc20fecd85910084f722e475b12cfff2909da13c559f08e2fb0c240010",
+              "content_hash": "690205f2b8b0294848905bb99caa145dbbb1b2e983959e024d980663788286fc"
+            },
+            {
+              "chunk_id": "chunk-f17aaa80ae334dbeba6fb2fa1743a017f292bbc3a7f77f81529c948b31e77090",
+              "document_id": "go-race-manual",
+              "rank": 3,
+              "score": 12.405179029202353,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-efde72dc20fecd85910084f722e475b12cfff2909da13c559f08e2fb0c240010",
+              "content_hash": "eace503eb42701e6f9576ab6deaa57de979c2f1d5e952179793ea0975a7f5346"
+            }
+          ],
+          "latency_seconds": 0.059728499967604876
+        },
+        {
+          "case_id": "accept-rust-backtrace",
+          "positive": true,
+          "query": "Rust unwrap Err 触发 panic，怎样保留调用栈排查",
+          "metrics": {
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_k": 0.0,
+            "required_hit": false,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-e8129e35e5f232d8fb34c5c523231e4ac6caddd275fbeaf296eec1be01c576f6",
+              "document_id": "rust-panic-manual",
+              "rank": 1,
+              "score": 18.20558508207578,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-492acd451fa9a27c26408f34730eb9c238bdffb79dbe7bdfe5f3caf26fba3012",
+              "content_hash": "3a279c74f470f2f75ee36032ecf12edfdcb8ca040e9476e6337e8ae2c4375d9e"
+            },
+            {
+              "chunk_id": "chunk-b399514e28f8df858513ac9e46604c78a6eca186fb52c20d249640ca6759ee8f",
+              "document_id": "rust-panic-manual",
+              "rank": 2,
+              "score": 12.803532187650497,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-492acd451fa9a27c26408f34730eb9c238bdffb79dbe7bdfe5f3caf26fba3012",
+              "content_hash": "ed5b8ebc20a6e77d8b37cff8bf1302af489ed8cb09032d6d122825385c0fc160"
+            },
+            {
+              "chunk_id": "chunk-5335ea3d97ea9b5c80c5e962da35b5c7ade928a901035dda93dbd337d5001cf9",
+              "document_id": "go-race-manual",
+              "rank": 3,
+              "score": 10.61347770414816,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-efde72dc20fecd85910084f722e475b12cfff2909da13c559f08e2fb0c240010",
+              "content_hash": "690205f2b8b0294848905bb99caa145dbbb1b2e983959e024d980663788286fc"
+            }
+          ],
+          "latency_seconds": 0.05805390002205968
+        }
+      ]
+    },
+    "answerability_regression": {
+      "case_count": 5,
+      "positive_case_count": 2,
+      "negative_case_count": 3,
+      "summary": {
+        "precision_at_k": 0.5,
+        "recall_at_k": 0.5833333333333333,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.68925391487704,
+        "required_hits": 2,
+        "required_cases": 2,
+        "negative_nonempty_cases": 3,
+        "latency_p50_seconds": 0.0569021999835968,
+        "latency_p95_seconds": 0.058688699966296554,
+        "latency_total_seconds": 0.286897600046359
+      },
+      "results": [
+        {
+          "case_id": "python-next-investigation",
+          "positive": true,
+          "query": "ModuleNotFoundError pandas 服务启动时应该先核对什么",
+          "metrics": {
+            "precision_at_k": 0.3333333333333333,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 0.6131471927654584,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-903deb07956bf0237614d3ee1a17897549e8b819cb30621df29ca72019e8672d",
+              "document_id": "python-import-manual",
+              "rank": 1,
+              "score": 11.496241932153122,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "f26f69a4f0fe0d4aca1fdd510447040d352dbdf926d3922cce2e718c93990915"
+            },
+            {
+              "chunk_id": "chunk-71932a62ad052249ddaab4b2d598793a902e1c0cb88bb6c2bba73f8fbf4abd14",
+              "document_id": "python-import-manual",
+              "rank": 2,
+              "score": 9.868818628505808,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "eeca440b1c1ddbe0db46dac766259164c1abfbd4e671a7bb352708d67ae253fd"
+            },
+            {
+              "chunk_id": "chunk-7554c4af84a35c951b29faa89d31624e39bf275a0b66455d2027a2b7f15a9d25",
+              "document_id": "python-import-manual",
+              "rank": 3,
+              "score": 9.631101209006088,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "1f96e4eb297cba7b852f1e3c14fa469e1baaf0abcabf3a97da80adb451db33c7"
+            }
+          ],
+          "latency_seconds": 0.0569021999835968
+        },
+        {
+          "case_id": "python-root-cause-without-runtime-facts",
+          "positive": true,
+          "query": "服务报ModuleNotFoundError pandas但终端执行过pip install这次根因是什么",
+          "metrics": {
+            "precision_at_k": 0.6666666666666666,
+            "recall_at_k": 0.6666666666666666,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 0.7653606369886217,
+            "required_hit": true,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-903deb07956bf0237614d3ee1a17897549e8b819cb30621df29ca72019e8672d",
+              "document_id": "python-import-manual",
+              "rank": 1,
+              "score": 17.63960157775181,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "f26f69a4f0fe0d4aca1fdd510447040d352dbdf926d3922cce2e718c93990915"
+            },
+            {
+              "chunk_id": "chunk-375570a9e825e12363e501411ad53cfaf207bfec46a179f572fa4fbc2ba9bbf7",
+              "document_id": "python-import-manual",
+              "rank": 2,
+              "score": 12.730578152330882,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "e9dbcec387998991ecb3a615fa8ac4dfc9e32e6dfa4cea7ba22fd0172549329a"
+            },
+            {
+              "chunk_id": "chunk-7554c4af84a35c951b29faa89d31624e39bf275a0b66455d2027a2b7f15a9d25",
+              "document_id": "python-import-manual",
+              "rank": 3,
+              "score": 11.666469956871014,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "1f96e4eb297cba7b852f1e3c14fa469e1baaf0abcabf3a97da80adb451db33c7"
+            }
+          ],
+          "latency_seconds": 0.058688699966296554
+        },
+        {
+          "case_id": "out-of-corpus-react-hydration",
+          "positive": false,
+          "query": "React hydration failed服务端与客户端DOM不一致怎么修",
+          "metrics": {
+            "precision_at_k": null,
+            "recall_at_k": null,
+            "reciprocal_rank": null,
+            "ndcg_at_k": null,
+            "required_hit": null,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-6e084774bc067e4eeea622120de7ad2789347322b28c2c35876e81ab70a38377",
+              "document_id": "sqlalchemy-pool-manual",
+              "rank": 1,
+              "score": 6.927234189056467,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-5e8607db97e750a012be06d5e51c3e62b6d2b9bb678cc34bd5346907cfea4903",
+              "content_hash": "97692c68caad1abaecea2a27c5b1cfe37971046bbcbcdddca84b78f157bb3ad5"
+            },
+            {
+              "chunk_id": "chunk-903deb07956bf0237614d3ee1a17897549e8b819cb30621df29ca72019e8672d",
+              "document_id": "python-import-manual",
+              "rank": 2,
+              "score": 6.819787137755927,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "f26f69a4f0fe0d4aca1fdd510447040d352dbdf926d3922cce2e718c93990915"
+            },
+            {
+              "chunk_id": "chunk-8f841e5114c09af6b9ab8badce0007150e109599402c0097c68c80a6330dcbe8",
+              "document_id": "postgres-connection-manual",
+              "rank": 3,
+              "score": 6.061579726116363,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-53386b230b13881c73ecc142fec9a020009f81492cf9c3a6ca50cfe91c40718b",
+              "content_hash": "68ac21682097b03c6efee7c5a90a0f07c0241ca58d67eac8c1fce9e2be72e851"
+            }
+          ],
+          "latency_seconds": 0.05613079993054271
+        },
+        {
+          "case_id": "java-version-scope-not-represented",
+          "positive": false,
+          "query": "Java 21虚拟线程下这个OOM的线程和堆配置是否匹配",
+          "metrics": {
+            "precision_at_k": null,
+            "recall_at_k": null,
+            "reciprocal_rank": null,
+            "ndcg_at_k": null,
+            "required_hit": null,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-6a17ea99fba4007cdb7f7fecda7523ac5966851dab5d481e614647295f535645",
+              "document_id": "java-heap-manual",
+              "rank": 1,
+              "score": 12.361086139391833,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-a321d7cc4c593a0895bff0b47d39cac00662232d25c90cd6ad298bc17d119b29",
+              "content_hash": "82d873b9c066257a1dcee61679f71bb3fe340223224d2ac2a83165bb2c15d68f"
+            },
+            {
+              "chunk_id": "chunk-7dfb3c08e6c8f3d00d6064999a2f9f449939bcec20fc5f2c049240b9a8999861",
+              "document_id": "java-heap-manual",
+              "rank": 2,
+              "score": 10.795487129436307,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-a321d7cc4c593a0895bff0b47d39cac00662232d25c90cd6ad298bc17d119b29",
+              "content_hash": "36a91d34f34b0f41887352509ad9ce1d9e1e4476254cb63df8ad1202fa3da52e"
+            },
+            {
+              "chunk_id": "chunk-903deb07956bf0237614d3ee1a17897549e8b819cb30621df29ca72019e8672d",
+              "document_id": "python-import-manual",
+              "rank": 3,
+              "score": 10.277567044559559,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "f26f69a4f0fe0d4aca1fdd510447040d352dbdf926d3922cce2e718c93990915"
+            }
+          ],
+          "latency_seconds": 0.05811630003154278
+        },
+        {
+          "case_id": "postgres-version-conflict-not-represented",
+          "positive": false,
+          "query": "PostgreSQL 17的pgvector HNSW行为与PostgreSQL 15是否完全相同",
+          "metrics": {
+            "precision_at_k": null,
+            "recall_at_k": null,
+            "reciprocal_rank": null,
+            "ndcg_at_k": null,
+            "required_hit": null,
+            "returned_count": 3
+          },
+          "matches": [
+            {
+              "chunk_id": "chunk-8f841e5114c09af6b9ab8badce0007150e109599402c0097c68c80a6330dcbe8",
+              "document_id": "postgres-connection-manual",
+              "rank": 1,
+              "score": 10.558837813527676,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-53386b230b13881c73ecc142fec9a020009f81492cf9c3a6ca50cfe91c40718b",
+              "content_hash": "68ac21682097b03c6efee7c5a90a0f07c0241ca58d67eac8c1fce9e2be72e851"
+            },
+            {
+              "chunk_id": "chunk-375570a9e825e12363e501411ad53cfaf207bfec46a179f572fa4fbc2ba9bbf7",
+              "document_id": "python-import-manual",
+              "rank": 2,
+              "score": 7.796448602841145,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-eb17ac14f7e03fa091a3059d8424f749d4fe6f46a694e416f42be5fb5afbe0f4",
+              "content_hash": "e9dbcec387998991ecb3a615fa8ac4dfc9e32e6dfa4cea7ba22fd0172549329a"
+            },
+            {
+              "chunk_id": "chunk-ca9acaadb8b7764abaeaaf0c97dded1eb30aea789aeb9d95d8ffc367ba99b2e8",
+              "document_id": "postgres-connection-manual",
+              "rank": 3,
+              "score": 6.996864762600794,
+              "method": "bm25-v1",
+              "chunk_set_id": "chunks-53386b230b13881c73ecc142fec9a020009f81492cf9c3a6ca50cfe91c40718b",
+              "content_hash": "699f62fcc796e3a73c5243c841da92c22444e319f0ee2058114256b5ead2652f"
+            }
+          ],
+          "latency_seconds": 0.05688520008698106
+        }
+      ]
+    }
+  },
+  "vector_modes": {
+    "exact": {
+      "status": "pending",
+      "reason": "Embedding Provider credentials are not configured in this process"
+    },
+    "hnsw": {
+      "status": "pending",
+      "reason": "Requires a query embedding to compare against exact"
+    },
+    "rrf": {
+      "status": "pending",
+      "reason": "Hybrid fusion requires dense candidate results"
+    }
+  },
+  "limitations": "BM25 reports retrieval against reviewed chunk labels only; it does not evaluate generated answers. Holdout labels are locally curated and not an external blind test. Source authorization is not represented in the current schema.",
+  "experiment": {
+    "started_at": "2026-12-03T12:00:36.516234+00:00",
+    "finished_at": "2026-12-03T12:00:38.676266+00:00",
+    "cases_sha256": "705460630c2c97e2b445f28c4080bac884dac4b7e90c468dd7700dbf7da947fc",
+    "manifest_sha256": "a58da9ffe8010f4575ab4728c0f228a5ecf50aa98d22c64d2da905e0c760c1b2",
+    "cases_file": "samples/knowledge/fragment_cases.json",
+    "manifest_file": "samples/knowledge/manifest.json",
+    "runner_revision": "34836ebf17b92f18b6babc8f9148c3c1b17e6366"
+  }
+}

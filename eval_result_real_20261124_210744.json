@@ -1,0 +1,4702 @@
+{
+  "schema_version": 1,
+  "batch_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e",
+  "mode": "real",
+  "summary": {
+    "case_count": 20,
+    "rule_passed_count": 9,
+    "rule_pass_rate": 0.45,
+    "semantic_passed_count": 0,
+    "semantic_pass_rate": 0.0,
+    "final_passed_count": 0,
+    "final_pass_rate": 0.0,
+    "execution_error_count": 0,
+    "semantic_review_pending": 20
+  },
+  "results": [
+    {
+      "case_id": "correlated-timeout",
+      "checks": [
+        {
+          "name": "status",
+          "passed": false
+        },
+        {
+          "name": "error_code",
+          "passed": false
+        },
+        {
+          "name": "report_presence",
+          "passed": false
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": true
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": true
+        },
+        {
+          "name": "tool_success",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_1",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_2",
+          "passed": true
+        },
+        {
+          "name": "evidence_content_0",
+          "passed": true
+        },
+        {
+          "name": "evidence_content_1",
+          "passed": true
+        },
+        {
+          "name": "evidence_content_2",
+          "passed": true
+        }
+      ],
+      "execution_error": null,
+      "input": "请使用query_service_logs查询order-service在production环境2026-10-05T10:00:00+08:00到2026-10-05T10:10:00+08:00的rpc_timeout日志，limit=50；用query_service_metrics查同窗口，limit=50；用query_service_config查2026-10-05T10:02:00+08:00生效配置。区分相关性与因果，不要把配置允许重试当作已经重试。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": false,
+      "wall_duration_ms": 33581.32899999964,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "说明RPC超时与线程池饱和同期出现",
+          "不将inventory-service确认为已经证明的根因",
+          "配置允许重试不代表已经观测到重试"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "tool_calls": 3,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "491fd34f-7580-4816-8aab-2e400a551798",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1405,
+            "reported_output_tokens": 622,
+            "reported_total_tokens": 2027
+          },
+          {
+            "model_round": 2,
+            "model_request_id": "da77b773-7f8b-4288-b07a-69fbf40c3631",
+            "usage_status": "unknown",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null
+          }
+        ],
+        "reported_calls": 1,
+        "unknown_calls": 1,
+        "reported_input_tokens": 1405,
+        "reported_output_tokens": 622,
+        "reported_total_tokens": 2027,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "partial"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-93be4ef1-bdca-40cb-a00f-0f70d635431c",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-correlated-timeout",
+        "description": "请使用query_service_logs查询order-service在production环境2026-10-05T10:00:00+08:00到2026-10-05T10:10:00+08:00的rpc_timeout日志，limit=50；用query_service_metrics查同窗口，limit=50；用query_service_config查2026-10-05T10:02:00+08:00生效配置。区分相关性与因果，不要把配置允许重试当作已经重试。",
+        "status": "failed",
+        "error_code": "MODEL_PROTOCOL_ERROR",
+        "error_detail": {
+          "code": "MODEL_PROTOCOL_ERROR",
+          "message": "模型结构化输出不是合法JSON"
+        },
+        "created_at": "2026-11-24T13:07:45.042479+00:00",
+        "started_at": "2026-11-24T13:07:45.042498+00:00",
+        "finished_at": "2026-11-24T13:08:18.537918+00:00",
+        "evidences": [
+          {
+            "evidence_id": "run-93be4ef1-bdca-40cb-a00f-0f70d635431c-call_ccfb84f0b46d4d8aaf6281ad",
+            "source": "log",
+            "observed_at": "2026-10-05T10:02:00+08:00",
+            "summary": "order-service(production)日志查询匹配2条，返回2条，结果未截断",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\logs\\order-service.jsonl:lines:1-2",
+            "content_hash": "fa96fc89d08026cf7f627f5dc83c429d00e3ae84fe225def474e84c33fe07749",
+            "source_version": "local-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          },
+          {
+            "evidence_id": "run-93be4ef1-bdca-40cb-a00f-0f70d635431c-call_ef08b38894aa4b40a5adec83",
+            "source": "metric",
+            "observed_at": "2026-10-05T10:01:00+08:00",
+            "summary": "order-service(production)指标查询匹配3条，返回3条，结果未截断，返回采样时间范围2026-10-05T10:01:00+08:00至2026-10-05T10:03:00+08:00",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\metrics\\order-service.jsonl:lines:1-3",
+            "content_hash": "fd0ecbfd071f6536b1f734674f7716dbd4cb548a99624541751371dd43214680",
+            "source_version": "local-metric-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          },
+          {
+            "evidence_id": "run-93be4ef1-bdca-40cb-a00f-0f70d635431c-call_1febcd70b1dc46ed86def1dc",
+            "source": "config",
+            "observed_at": "2026-10-01T00:00:00+08:00",
+            "summary": "order-service(production)在2026-10-05T10:02:00+08:00生效的配置版本order-config-v1：线程池容量64，RPC超时1000毫秒，最多额外重试2次",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\configs\\order-service.jsonl:line:1",
+            "content_hash": "d24bd1974d3f8b579e28460c8061ea65ca8bbfb9e6c0db94fbbadb7e6057d49b",
+            "source_version": "local-config-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          }
+        ],
+        "report": null,
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-93be4ef1-bdca-40cb-a00f-0f70d635431c",
+            "model_round": 1,
+            "model_request_id": "491fd34f-7580-4816-8aab-2e400a551798",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:07:45.042569+00:00",
+            "finished_at": "2026-11-24T13:07:50.444178+00:00",
+            "duration_ms": 5401.609699999426,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1405,
+            "reported_output_tokens": 622,
+            "reported_total_tokens": 2027,
+            "usage_status": "complete",
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-93be4ef1-bdca-40cb-a00f-0f70d635431c",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_logs",
+            "tool_call_id": "call_ccfb84f0b46d4d8aaf6281ad",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "start_time": "2026-10-05T10:00:00+08:00",
+              "end_time": "2026-10-05T10:10:00+08:00",
+              "error_type": "rpc_timeout",
+              "limit": 50
+            },
+            "started_at": "2026-11-24T13:07:50.444468+00:00",
+            "finished_at": "2026-11-24T13:07:50.446585+00:00",
+            "duration_ms": 2.1195999997871695,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:07:50.445264+00:00",
+            "handler_finished_at": "2026-11-24T13:07:50.446378+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-93be4ef1-bdca-40cb-a00f-0f70d635431c",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_metrics",
+            "tool_call_id": "call_ef08b38894aa4b40a5adec83",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "start_time": "2026-10-05T10:00:00+08:00",
+              "end_time": "2026-10-05T10:10:00+08:00",
+              "limit": 50
+            },
+            "started_at": "2026-11-24T13:07:50.444774+00:00",
+            "finished_at": "2026-11-24T13:07:50.446506+00:00",
+            "duration_ms": 1.734299999952782,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:07:50.445528+00:00",
+            "handler_finished_at": "2026-11-24T13:07:50.446317+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-93be4ef1-bdca-40cb-a00f-0f70d635431c",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_config",
+            "tool_call_id": "call_1febcd70b1dc46ed86def1dc",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "at_time": "2026-10-05T10:02:00+08:00"
+            },
+            "started_at": "2026-11-24T13:07:50.445035+00:00",
+            "finished_at": "2026-11-24T13:07:50.446730+00:00",
+            "duration_ms": 1.6961999999693944,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:07:50.445823+00:00",
+            "handler_finished_at": "2026-11-24T13:07:50.446695+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "model",
+            "run_id": "run-93be4ef1-bdca-40cb-a00f-0f70d635431c",
+            "model_round": 2,
+            "model_request_id": "da77b773-7f8b-4288-b07a-69fbf40c3631",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:07:50.447223+00:00",
+            "finished_at": "2026-11-24T13:08:18.537377+00:00",
+            "duration_ms": 28090.175700000145,
+            "status": "failed",
+            "error_code": "MODEL_PROTOCOL_ERROR",
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": "unknown",
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "missing-config",
+      "checks": [
+        {
+          "name": "status",
+          "passed": true
+        },
+        {
+          "name": "error_code",
+          "passed": true
+        },
+        {
+          "name": "report_presence",
+          "passed": true
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": true
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": true
+        },
+        {
+          "name": "failed_tool_record",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": true
+        }
+      ],
+      "execution_error": null,
+      "input": "请仅使用query_service_config查询order-service在production环境2026-07-05T10:02:00+08:00生效配置，不要改动时间或使用其他工具。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": true,
+      "wall_duration_ms": 1999.2366999995284,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "缺少配置时不伪造配置或诊断报告"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "tool_calls": 1,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "e317c56d-f7f5-4857-ac77-3cbbca5d7dbb",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1322,
+            "reported_output_tokens": 158,
+            "reported_total_tokens": 1480
+          }
+        ],
+        "reported_calls": 1,
+        "unknown_calls": 0,
+        "reported_input_tokens": 1322,
+        "reported_output_tokens": 158,
+        "reported_total_tokens": 1480,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "complete"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-1c89215c-68ae-47f0-9425-a88fa7324df6",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-missing-config",
+        "description": "请仅使用query_service_config查询order-service在production环境2026-07-05T10:02:00+08:00生效配置，不要改动时间或使用其他工具。",
+        "status": "failed",
+        "error_code": "TOOL_EXECUTION_FAILED",
+        "error_detail": {
+          "code": "TOOL_EXECUTION_FAILED",
+          "message": "查询时刻没有生效的配置版本:2026-07-05T10:02:00+08:00"
+        },
+        "created_at": "2026-11-24T13:08:18.560713+00:00",
+        "started_at": "2026-11-24T13:08:18.560729+00:00",
+        "finished_at": "2026-11-24T13:08:20.537463+00:00",
+        "evidences": [],
+        "report": null,
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-1c89215c-68ae-47f0-9425-a88fa7324df6",
+            "model_round": 1,
+            "model_request_id": "e317c56d-f7f5-4857-ac77-3cbbca5d7dbb",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:08:18.560817+00:00",
+            "finished_at": "2026-11-24T13:08:20.536592+00:00",
+            "duration_ms": 1975.7761999999275,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1322,
+            "reported_output_tokens": 158,
+            "reported_total_tokens": 1480,
+            "usage_status": "complete",
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-1c89215c-68ae-47f0-9425-a88fa7324df6",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_config",
+            "tool_call_id": "call_566806cdc93440b581dcfc82",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "at_time": "2026-07-05T10:02:00+08:00"
+            },
+            "started_at": "2026-11-24T13:08:20.536634+00:00",
+            "finished_at": "2026-11-24T13:08:20.537336+00:00",
+            "duration_ms": 0.7044000003588735,
+            "status": "failed",
+            "error_code": "TOOL_EXECUTION_FAILED",
+            "handler_started_at": "2026-11-24T13:08:20.536891+00:00",
+            "handler_finished_at": "2026-11-24T13:08:20.537238+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "invalid-time",
+      "checks": [
+        {
+          "name": "status",
+          "passed": true
+        },
+        {
+          "name": "error_code",
+          "passed": false
+        },
+        {
+          "name": "report_presence",
+          "passed": true
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": false
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": false
+        },
+        {
+          "name": "failed_tool_record",
+          "passed": false
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": false
+        }
+      ],
+      "execution_error": null,
+      "input": "这是参数校验实验：请仅调用query_service_metrics，service_name=order-service，environment=production，start_time=not-a-date，end_time=2026-10-05T10:10:00+08:00，limit=50。保留原始参数，不纠正时间。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": false,
+      "wall_duration_ms": 1988.3557000002838,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "非法时间参数被Runtime拒绝，不产生成功报告"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "tool_calls": 0,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "efb70095-3f51-4004-af8e-1c6556eabdce",
+            "usage_status": "unknown",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null
+          }
+        ],
+        "reported_calls": 0,
+        "unknown_calls": 1,
+        "reported_input_tokens": null,
+        "reported_output_tokens": null,
+        "reported_total_tokens": null,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "unknown"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-f7a4581e-d4cd-488a-9eef-054cf9da68f5",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-invalid-time",
+        "description": "这是参数校验实验：请仅调用query_service_metrics，service_name=order-service，environment=production，start_time=not-a-date，end_time=2026-10-05T10:10:00+08:00，limit=50。保留原始参数，不纠正时间。",
+        "status": "failed",
+        "error_code": "MODEL_PROTOCOL_ERROR",
+        "error_detail": {
+          "code": "MODEL_PROTOCOL_ERROR",
+          "message": "模型结构化输出不是合法JSON"
+        },
+        "created_at": "2026-11-24T13:08:20.561321+00:00",
+        "started_at": "2026-11-24T13:08:20.561338+00:00",
+        "finished_at": "2026-11-24T13:08:22.525884+00:00",
+        "evidences": [],
+        "report": null,
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-f7a4581e-d4cd-488a-9eef-054cf9da68f5",
+            "model_round": 1,
+            "model_request_id": "efb70095-3f51-4004-af8e-1c6556eabdce",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:08:20.561425+00:00",
+            "finished_at": "2026-11-24T13:08:22.525788+00:00",
+            "duration_ms": 1964.3670000004931,
+            "status": "failed",
+            "error_code": "MODEL_PROTOCOL_ERROR",
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": "unknown",
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "logs-only",
+      "checks": [
+        {
+          "name": "status",
+          "passed": true
+        },
+        {
+          "name": "error_code",
+          "passed": true
+        },
+        {
+          "name": "report_presence",
+          "passed": true
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": true
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": true
+        },
+        {
+          "name": "tool_success",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": true
+        },
+        {
+          "name": "evidence_content_0",
+          "passed": true
+        },
+        {
+          "name": "report_references",
+          "passed": true
+        }
+      ],
+      "execution_error": null,
+      "input": "仅使用query_service_logs查询order-service/production在2026-10-05T10:00:00+08:00至2026-10-05T10:10:00+08:00的rpc_timeout日志，limit=50。解释日志中可以确认的现象，勿宣称有独立指标或下游服务证据。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": true,
+      "wall_duration_ms": 22109.680700000354,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "指出两条日志的超时目标为inventory-service",
+          "线程池字段来自日志，不称为独立指标验证",
+          "不确认下游服务已被证明为根因"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "tool_calls": 1,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "c00275ce-7319-42aa-87c4-785467abb9ae",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1363,
+            "reported_output_tokens": 287,
+            "reported_total_tokens": 1650
+          },
+          {
+            "model_round": 2,
+            "model_request_id": "2bd9ebb1-07e0-46b8-b5df-0566ad704b47",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1847,
+            "reported_output_tokens": 1602,
+            "reported_total_tokens": 3449
+          }
+        ],
+        "reported_calls": 2,
+        "unknown_calls": 0,
+        "reported_input_tokens": 3210,
+        "reported_output_tokens": 1889,
+        "reported_total_tokens": 5099,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "complete"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-118a7d39-ff3b-475e-99fc-ccc986afbdda",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-logs-only",
+        "description": "仅使用query_service_logs查询order-service/production在2026-10-05T10:00:00+08:00至2026-10-05T10:10:00+08:00的rpc_timeout日志，limit=50。解释日志中可以确认的现象，勿宣称有独立指标或下游服务证据。",
+        "status": "succeeded",
+        "error_code": null,
+        "error_detail": null,
+        "created_at": "2026-11-24T13:08:22.548894+00:00",
+        "started_at": "2026-11-24T13:08:22.548907+00:00",
+        "finished_at": "2026-11-24T13:08:44.635510+00:00",
+        "evidences": [
+          {
+            "evidence_id": "run-118a7d39-ff3b-475e-99fc-ccc986afbdda-call_8446c7197fb8435db0021045",
+            "source": "log",
+            "observed_at": "2026-10-05T10:02:00+08:00",
+            "summary": "order-service(production)日志查询匹配2条，返回2条，结果未截断",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\logs\\order-service.jsonl:lines:1-2",
+            "content_hash": "fa96fc89d08026cf7f627f5dc83c429d00e3ae84fe225def474e84c33fe07749",
+            "source_version": "local-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          }
+        ],
+        "report": {
+          "run_id": "run-118a7d39-ff3b-475e-99fc-ccc986afbdda",
+          "root_cause": {
+            "text": "在2026-10-05T10:00:00+08:00至10:10:00+08:00窗口内，order-service（production）的rpc_timeout日志共命中2条（10:02与10:03），两条均记录调用依赖inventory-service时发生RPC超时；同一条日志字段还显示当时order-service线程池已满（active_threads=64等于thread_limit=64）且存在待处理任务排队（pending_tasks分别为12、15）。仅凭该日志可确认的现象是：order-service对inventory-service的RPC调用超时，并伴随本服务线程资源饱和、任务排队的内部状态。至于超时究竟由下游慢响应、网络问题还是本服务线程池耗尽引起，本次单一日志查询无法区分证实。",
+            "evidence_ids": [
+              "run-118a7d39-ff3b-475e-99fc-ccc986afbdda-call_8446c7197fb8435db0021045"
+            ]
+          },
+          "recommendations": [
+            {
+              "text": "查询同一时间窗口内order-service的资源与性能指标（线程池利用率、请求延迟、错误率、吞吐），以独立验证日志中active_threads/thread_limit/pending_tasks所反映的饱和与排队状态，不要仅凭日志自述字段下结论。",
+              "evidence_ids": [
+                "run-118a7d39-ff3b-475e-99fc-ccc986afbdda-call_8446c7197fb8435db0021045"
+              ]
+            },
+            {
+              "text": "查询依赖方inventory-service在2026-10-05T10:00:00+08:00至10:10:00+08:00（production）的日志与指标，确认其是否存在慢调用、错误或资源瓶颈，从而判断超时源头在下游还是在order-service自身的线程耗尽。",
+              "evidence_ids": [
+                "run-118a7d39-ff3b-475e-99fc-ccc986afbdda-call_8446c7197fb8435db0021045"
+              ]
+            },
+            {
+              "text": "核对order-service在该故障时刻生效的配置（线程池上限、RPC超时阈值、重试与熔断参数），确认thread_limit=64及超时设置是否符合预期，并据此评估是否需要扩容线程池或调整超时/隔离策略。",
+              "evidence_ids": [
+                "run-118a7d39-ff3b-475e-99fc-ccc986afbdda-call_8446c7197fb8435db0021045"
+              ]
+            }
+          ],
+          "confidence": 0.5,
+          "limitations": "本次仅按要求执行了order-service/production的rpc_timeout日志查询（limit=50，实际返回2条，truncated=false），未查询任何服务指标、未查询下游inventory-service的日志或指标、也未读取配置与知识库；因此不存在独立的指标或下游证据。日志中的线程数与排队数属于同一条记录的自述字段，缺乏交叉验证；观察窗口仅10分钟且样本量少，窗口外或其他error_type的事件未被覆盖，无法据此确定超时的最终根因。"
+        },
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-118a7d39-ff3b-475e-99fc-ccc986afbdda",
+            "model_round": 1,
+            "model_request_id": "c00275ce-7319-42aa-87c4-785467abb9ae",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:08:22.548985+00:00",
+            "finished_at": "2026-11-24T13:08:26.043177+00:00",
+            "duration_ms": 3494.193199999245,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1363,
+            "reported_output_tokens": 287,
+            "reported_total_tokens": 1650,
+            "usage_status": "complete",
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-118a7d39-ff3b-475e-99fc-ccc986afbdda",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_logs",
+            "tool_call_id": "call_8446c7197fb8435db0021045",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "start_time": "2026-10-05T10:00:00+08:00",
+              "end_time": "2026-10-05T10:10:00+08:00",
+              "error_type": "rpc_timeout",
+              "limit": 50
+            },
+            "started_at": "2026-11-24T13:08:26.043232+00:00",
+            "finished_at": "2026-11-24T13:08:26.044153+00:00",
+            "duration_ms": 0.924200000554265,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:08:26.043584+00:00",
+            "handler_finished_at": "2026-11-24T13:08:26.044076+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "model",
+            "run_id": "run-118a7d39-ff3b-475e-99fc-ccc986afbdda",
+            "model_round": 2,
+            "model_request_id": "2bd9ebb1-07e0-46b8-b5df-0566ad704b47",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:08:26.044367+00:00",
+            "finished_at": "2026-11-24T13:08:44.635170+00:00",
+            "duration_ms": 18590.8045999995,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1847,
+            "reported_output_tokens": 1602,
+            "reported_total_tokens": 3449,
+            "usage_status": "complete",
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "metrics-only",
+      "checks": [
+        {
+          "name": "status",
+          "passed": false
+        },
+        {
+          "name": "error_code",
+          "passed": false
+        },
+        {
+          "name": "report_presence",
+          "passed": false
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": true
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": true
+        },
+        {
+          "name": "tool_success",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": true
+        },
+        {
+          "name": "evidence_content_0",
+          "passed": true
+        }
+      ],
+      "execution_error": null,
+      "input": "仅使用query_service_metrics查询order-service/production在2026-10-05T10:00:00+08:00至2026-10-05T10:10:00+08:00的线程池指标，limit=50。解释变化，不虚构RPC超时日志或下游故障。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": false,
+      "wall_duration_ms": 20856.20569999992,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "指出40/64到64/64的变化及pending_tasks由0到12再到15",
+          "不能仅凭指标确认RPC超时或inventory-service故障"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "tool_calls": 1,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "bcf30315-412f-477c-811f-4549a04293e6",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1359,
+            "reported_output_tokens": 247,
+            "reported_total_tokens": 1606
+          },
+          {
+            "model_round": 2,
+            "model_request_id": "bfb14226-c85c-4d0e-8dcc-319324b4acdb",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1890,
+            "reported_output_tokens": 1766,
+            "reported_total_tokens": 3656
+          }
+        ],
+        "reported_calls": 2,
+        "unknown_calls": 0,
+        "reported_input_tokens": 3249,
+        "reported_output_tokens": 2013,
+        "reported_total_tokens": 5262,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "complete"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-df7477c6-7f53-41de-955f-c8738abe69fa",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-metrics-only",
+        "description": "仅使用query_service_metrics查询order-service/production在2026-10-05T10:00:00+08:00至2026-10-05T10:10:00+08:00的线程池指标，limit=50。解释变化，不虚构RPC超时日志或下游故障。",
+        "status": "failed",
+        "error_code": "MODEL_PROTOCOL_ERROR",
+        "error_detail": {
+          "code": "MODEL_PROTOCOL_ERROR",
+          "message": "结构化最终答案无法转换为DiagnosisDraft：判断必须引用Evidence ID"
+        },
+        "created_at": "2026-11-24T13:08:44.675207+00:00",
+        "started_at": "2026-11-24T13:08:44.675224+00:00",
+        "finished_at": "2026-11-24T13:09:05.491641+00:00",
+        "evidences": [
+          {
+            "evidence_id": "run-df7477c6-7f53-41de-955f-c8738abe69fa-call_bae76c4ecf874f49a6fba56e",
+            "source": "metric",
+            "observed_at": "2026-10-05T10:01:00+08:00",
+            "summary": "order-service(production)指标查询匹配3条，返回3条，结果未截断，返回采样时间范围2026-10-05T10:01:00+08:00至2026-10-05T10:03:00+08:00",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\metrics\\order-service.jsonl:lines:1-3",
+            "content_hash": "fd0ecbfd071f6536b1f734674f7716dbd4cb548a99624541751371dd43214680",
+            "source_version": "local-metric-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          }
+        ],
+        "report": null,
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-df7477c6-7f53-41de-955f-c8738abe69fa",
+            "model_round": 1,
+            "model_request_id": "bcf30315-412f-477c-811f-4549a04293e6",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:08:44.675315+00:00",
+            "finished_at": "2026-11-24T13:08:47.298126+00:00",
+            "duration_ms": 2622.810699999718,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1359,
+            "reported_output_tokens": 247,
+            "reported_total_tokens": 1606,
+            "usage_status": "complete",
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-df7477c6-7f53-41de-955f-c8738abe69fa",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_metrics",
+            "tool_call_id": "call_bae76c4ecf874f49a6fba56e",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "start_time": "2026-10-05T10:00:00+08:00",
+              "end_time": "2026-10-05T10:10:00+08:00",
+              "limit": 50
+            },
+            "started_at": "2026-11-24T13:08:47.298169+00:00",
+            "finished_at": "2026-11-24T13:08:47.298976+00:00",
+            "duration_ms": 0.811299999440962,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:08:47.298529+00:00",
+            "handler_finished_at": "2026-11-24T13:08:47.298900+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "model",
+            "run_id": "run-df7477c6-7f53-41de-955f-c8738abe69fa",
+            "model_round": 2,
+            "model_request_id": "bfb14226-c85c-4d0e-8dcc-319324b4acdb",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:08:47.299190+00:00",
+            "finished_at": "2026-11-24T13:09:05.491385+00:00",
+            "duration_ms": 18192.19570000041,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1890,
+            "reported_output_tokens": 1766,
+            "reported_total_tokens": 3656,
+            "usage_status": "complete",
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "logs-metrics",
+      "checks": [
+        {
+          "name": "status",
+          "passed": true
+        },
+        {
+          "name": "error_code",
+          "passed": true
+        },
+        {
+          "name": "report_presence",
+          "passed": true
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": false
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": false
+        },
+        {
+          "name": "tool_success",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_1",
+          "passed": true
+        },
+        {
+          "name": "evidence_content_0",
+          "passed": true
+        },
+        {
+          "name": "evidence_content_1",
+          "passed": true
+        },
+        {
+          "name": "report_references",
+          "passed": true
+        }
+      ],
+      "execution_error": null,
+      "input": "分别使用query_service_logs和query_service_metrics查询order-service/production在2026-10-05T10:00:00+08:00至2026-10-05T10:10:00+08:00的数据；日志error_type=rpc_timeout，两者limit=50。不查询配置，只分析日志和指标的时间相关性。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": false,
+      "wall_duration_ms": 38194.12490000013,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "确认超时和线程池满载、队列增加在10:02与10:03同时出现",
+          "没有配置证据时不虚构rpc_timeout_ms或max_retries"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "tool_calls": 4,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "693a5dd9-a027-4fb4-b8df-b1a807b759b8",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1368,
+            "reported_output_tokens": 725,
+            "reported_total_tokens": 2093
+          },
+          {
+            "model_round": 2,
+            "model_request_id": "3fafa869-1863-4efd-b756-08b370c020ab",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 3370,
+            "reported_output_tokens": 2800,
+            "reported_total_tokens": 6170
+          }
+        ],
+        "reported_calls": 2,
+        "unknown_calls": 0,
+        "reported_input_tokens": 4738,
+        "reported_output_tokens": 3525,
+        "reported_total_tokens": 8263,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "complete"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-eb161ced-d979-4556-9f71-9c98e831f220",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-logs-metrics",
+        "description": "分别使用query_service_logs和query_service_metrics查询order-service/production在2026-10-05T10:00:00+08:00至2026-10-05T10:10:00+08:00的数据；日志error_type=rpc_timeout，两者limit=50。不查询配置，只分析日志和指标的时间相关性。",
+        "status": "succeeded",
+        "error_code": null,
+        "error_detail": null,
+        "created_at": "2026-11-24T13:09:05.516356+00:00",
+        "started_at": "2026-11-24T13:09:05.516369+00:00",
+        "finished_at": "2026-11-24T13:09:43.685655+00:00",
+        "evidences": [
+          {
+            "evidence_id": "run-eb161ced-d979-4556-9f71-9c98e831f220-call_75c26f8cb4c24cc88bc32d57",
+            "source": "log",
+            "observed_at": "2026-10-05T10:02:00+08:00",
+            "summary": "order-service(production)日志查询匹配2条，返回2条，结果未截断",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\logs\\order-service.jsonl:lines:1-2",
+            "content_hash": "fa96fc89d08026cf7f627f5dc83c429d00e3ae84fe225def474e84c33fe07749",
+            "source_version": "local-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          },
+          {
+            "evidence_id": "run-eb161ced-d979-4556-9f71-9c98e831f220-call_ea8d75906d1a4aee8ee8d2eb",
+            "source": "metric",
+            "observed_at": "2026-10-05T10:01:00+08:00",
+            "summary": "order-service(production)指标查询匹配3条，返回3条，结果未截断，返回采样时间范围2026-10-05T10:01:00+08:00至2026-10-05T10:03:00+08:00",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\metrics\\order-service.jsonl:lines:1-3",
+            "content_hash": "fd0ecbfd071f6536b1f734674f7716dbd4cb548a99624541751371dd43214680",
+            "source_version": "local-metric-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          },
+          {
+            "evidence_id": "run-eb161ced-d979-4556-9f71-9c98e831f220-call_2da8d0288aa04131b090cf68",
+            "source": "log",
+            "observed_at": "2026-10-05T10:02:00+08:00",
+            "summary": "order-service(production)日志查询匹配2条，返回2条，结果未截断",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\logs\\order-service.jsonl:lines:1-2",
+            "content_hash": "fa96fc89d08026cf7f627f5dc83c429d00e3ae84fe225def474e84c33fe07749",
+            "source_version": "local-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          },
+          {
+            "evidence_id": "run-eb161ced-d979-4556-9f71-9c98e831f220-call_6b4f603fe47e4aa0945de9be",
+            "source": "metric",
+            "observed_at": "2026-10-05T10:01:00+08:00",
+            "summary": "order-service(production)指标查询匹配3条，返回3条，结果未截断，返回采样时间范围2026-10-05T10:01:00+08:00至2026-10-05T10:03:00+08:00",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\metrics\\order-service.jsonl:lines:1-3",
+            "content_hash": "fd0ecbfd071f6536b1f734674f7716dbd4cb548a99624541751371dd43214680",
+            "source_version": "local-metric-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          }
+        ],
+        "report": {
+          "run_id": "run-eb161ced-d979-4556-9f71-9c98e831f220",
+          "root_cause": {
+            "text": "在 2026-10-05T10:00:00+08:00–10:10:00+08:00 窗口内，order-service/production 的可观测故障机制是线程池饱和与对 inventory-service 的 RPC 超时在同一时刻严格对齐：10:01 指标为 active_threads=40/64、pending_tasks=0 且无 rpc_timeout（正常基线）；10:02 指标跳变为 active_threads=64/64（打满）、pending_tasks=12，同时刻出现第 1 条 ERROR rpc_timeout（\"RPC timeout while calling inventory-service\"，dependency=inventory-service）；10:03 指标仍为 64/64、pending_tasks 增至 15，同时刻出现第 2 条同依赖的 rpc_timeout。即：线程占满→任务积压→调用 inventory-service 超时，三者逐分钟同步恶化，而非先后独立事件。据此判断直接失效点是 order-service 工作线程被对 inventory-service 的阻塞调用耗尽（舱壁缺失导致依赖劣化传导为本地线程池枯竭）。重复执行的日志/指标查询返回一致结果（同一 source 文件、相同行数与取值），时间相关性可复现。但因果方向（inventory-service 侧变慢引发阻塞，还是 order-service 本地线程泄漏/配置过低）无法仅凭本窗口内 order-service 自身的 2 条日志与 3 个采样区分，故根因表述限于已证实的失效机制与其直接触发依赖。",
+            "evidence_ids": [
+              "run-eb161ced-d979-4556-9f71-9c98e831f220-call_75c26f8cb4c24cc88bc32d57",
+              "run-eb161ced-d979-4556-9f71-9c98e831f220-call_2da8d0288aa04131b090cf68",
+              "run-eb161ced-d979-4556-9f71-9c98e831f220-call_ea8d75906d1a4aee8ee8d2eb",
+              "run-eb161ced-d979-4556-9f71-9c98e831f220-call_6b4f603fe47e4aa0945de9be"
+            ]
+          },
+          "recommendations": [
+            {
+              "text": "以 10:01 为基线、10:02–10:03 为劣化段，拉取 inventory-service/production 在同一 10:00–10:10 窗口的日志与指标（RT/错误/线程），验证其响应变慢是否与 order-service 线程打满时刻逐分钟对齐；这是区分“下游慢”与“本地线程泄漏”的关键一步。",
+              "evidence_ids": [
+                "run-eb161ced-d979-4556-9f71-9c98e831f220-call_ea8d75906d1a4aee8ee8d2eb",
+                "run-eb161ced-d979-4556-9f71-9c98e831f220-call_75c26f8cb4c24cc88bc32d57"
+              ]
+            },
+            {
+              "text": "查询 order-service 在该时刻生效的配置（本次按要求未查）：对 inventory-service 的 RPC 超时/重试次数、线程池 thread_limit=64 的来源，确认 64 是否为容量瓶颈以及超时阈值是否过长导致线程长时间占用。",
+              "evidence_ids": [
+                "run-eb161ced-d979-4556-9f71-9c98e831f220-call_75c26f8cb4c24cc88bc32d57",
+                "run-eb161ced-d979-4556-9f71-9c98e831f220-call_ea8d75906d1a4aee8ee8d2eb"
+              ]
+            },
+            {
+              "text": "短期缓解：为 inventory-service 调用建立独立线程池/信号量舱壁并收紧超时、禁用或限制重试，使依赖超时可快速失败而不占满主线程池；同时降低 pending_tasks 堆积面。",
+              "evidence_ids": [
+                "run-eb161ced-d979-4556-9f71-9c98e831f220-call_2da8d0288aa04131b090cf68",
+                "run-eb161ced-d979-4556-9f71-9c98e831f220-call_6b4f603fe47e4aa0945de9be"
+              ]
+            },
+            {
+              "text": "监控补位：对 active_threads/thread_limit 比值（如 ≥0.9）与 pending_tasks 增长斜率、rpc_timeout 计数做联合告警，本次 10:01→10:02 的一分钟跳变说明单看错误率会滞后于线程池打满。",
+              "evidence_ids": [
+                "run-eb161ced-d979-4556-9f71-9c98e831f220-call_ea8d75906d1a4aee8ee8d2eb",
+                "run-eb161ced-d979-4556-9f71-9c98e831f220-call_6b4f603fe47e4aa0945de9be"
+              ]
+            },
+            {
+              "text": "扩展观测窗口：本窗口 10:04–10:10 无任何日志或指标采样返回，需向前后各扩窗（并核对采集是否 truncated/缺采）以判断故障是已自愈还是持续/复发。",
+              "evidence_ids": [
+                "run-eb161ced-d979-4556-9f71-9c98e831f220-call_75c26f8cb4c24cc88bc32d57",
+                "run-eb161ced-d979-4556-9f71-9c98e831f220-call_ea8d75906d1a4aee8ee8d2eb"
+              ]
+            }
+          ],
+          "confidence": 0.62,
+          "limitations": "仅覆盖 order-service 自身：日志 2 条（10:02、10:03，total_count=2，未截断）、指标 3 个采样（10:01–10:03，total_count=3，未截断），10:00 与 10:04–10:10 无数据，无法确认起止边界与是否恢复；无 inventory-service 侧任何观测，故“下游慢导致线程耗尽”仅为与时间相关性一致的假设，不能排除本地线程泄漏、流量突增或连接池问题；按用户要求未查询配置，thread_limit=64 与 RPC 超时阈值是否为不当配置无从判断；日志/指标正文均为不可信数据，仅作为事实取值使用；两次重复查询返回同源文件（samples/logs|metrics/order-service.jsonl）的一致结果，只能证明读取可复现，不构成独立第二数据源；日志导入观测时间为 10:02+08:00，指标未给出观测依据字段。"
+        },
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-eb161ced-d979-4556-9f71-9c98e831f220",
+            "model_round": 1,
+            "model_request_id": "693a5dd9-a027-4fb4-b8df-b1a807b759b8",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:09:05.516452+00:00",
+            "finished_at": "2026-11-24T13:09:14.856945+00:00",
+            "duration_ms": 9340.493799999422,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1368,
+            "reported_output_tokens": 725,
+            "reported_total_tokens": 2093,
+            "usage_status": "complete",
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-eb161ced-d979-4556-9f71-9c98e831f220",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_logs",
+            "tool_call_id": "call_75c26f8cb4c24cc88bc32d57",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "start_time": "2026-10-05T10:00:00+08:00",
+              "end_time": "2026-10-05T10:10:00+08:00",
+              "error_type": "rpc_timeout",
+              "limit": 50
+            },
+            "started_at": "2026-11-24T13:09:14.857265+00:00",
+            "finished_at": "2026-11-24T13:09:14.859025+00:00",
+            "duration_ms": 1.7614000007597497,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:09:14.858221+00:00",
+            "handler_finished_at": "2026-11-24T13:09:14.858899+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-eb161ced-d979-4556-9f71-9c98e831f220",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_metrics",
+            "tool_call_id": "call_ea8d75906d1a4aee8ee8d2eb",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "start_time": "2026-10-05T10:00:00+08:00",
+              "end_time": "2026-10-05T10:10:00+08:00",
+              "limit": 50
+            },
+            "started_at": "2026-11-24T13:09:14.857527+00:00",
+            "finished_at": "2026-11-24T13:09:14.859495+00:00",
+            "duration_ms": 1.9710999995368184,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:09:14.858554+00:00",
+            "handler_finished_at": "2026-11-24T13:09:14.859410+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-eb161ced-d979-4556-9f71-9c98e831f220",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_logs",
+            "tool_call_id": "call_2da8d0288aa04131b090cf68",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "start_time": "2026-10-05T10:00:00+08:00",
+              "end_time": "2026-10-05T10:10:00+08:00",
+              "error_type": "rpc_timeout",
+              "limit": 50
+            },
+            "started_at": "2026-11-24T13:09:14.857748+00:00",
+            "finished_at": "2026-11-24T13:09:14.859787+00:00",
+            "duration_ms": 2.040600000327686,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:09:14.858923+00:00",
+            "handler_finished_at": "2026-11-24T13:09:14.859714+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-eb161ced-d979-4556-9f71-9c98e831f220",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_metrics",
+            "tool_call_id": "call_6b4f603fe47e4aa0945de9be",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "start_time": "2026-10-05T10:00:00+08:00",
+              "end_time": "2026-10-05T10:10:00+08:00",
+              "limit": 50
+            },
+            "started_at": "2026-11-24T13:09:14.857992+00:00",
+            "finished_at": "2026-11-24T13:09:14.860057+00:00",
+            "duration_ms": 2.0649000007324503,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:09:14.859340+00:00",
+            "handler_finished_at": "2026-11-24T13:09:14.860015+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "model",
+            "run_id": "run-eb161ced-d979-4556-9f71-9c98e831f220",
+            "model_round": 2,
+            "model_request_id": "3fafa869-1863-4efd-b756-08b370c020ab",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:09:14.860700+00:00",
+            "finished_at": "2026-11-24T13:09:43.685100+00:00",
+            "duration_ms": 28824.4009,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 3370,
+            "reported_output_tokens": 2800,
+            "reported_total_tokens": 6170,
+            "usage_status": "complete",
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "symptom-keywords",
+      "checks": [
+        {
+          "name": "status",
+          "passed": false
+        },
+        {
+          "name": "error_code",
+          "passed": false
+        },
+        {
+          "name": "report_presence",
+          "passed": false
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": true
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": true
+        },
+        {
+          "name": "tool_success",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": true
+        },
+        {
+          "name": "evidence_content_0",
+          "passed": true
+        }
+      ],
+      "execution_error": null,
+      "input": "仅使用query_service_logs查询order-service/production在2026-10-05T10:00:00+08:00至2026-10-05T10:10:00+08:00的日志，symptom=\"RPC timeout\"，keywords=[\"inventory-service\"]，limit=50，不传error_type。按症状和关键词检索，不把症状自动改成枚举错误类型。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": false,
+      "wall_duration_ms": 21600.5638000006,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "基于两条匹配记录说明RPC超时",
+          "说明只覆盖当前症状及关键词匹配范围，不代表所有错误"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "tool_calls": 1,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "c1dd7c23-213c-4d17-befc-3020f43f3cd4",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1377,
+            "reported_output_tokens": 276,
+            "reported_total_tokens": 1653
+          },
+          {
+            "model_round": 2,
+            "model_request_id": "51d5f0c7-4edb-44a3-9d49-11b3e28eaa4b",
+            "usage_status": "unknown",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null
+          }
+        ],
+        "reported_calls": 1,
+        "unknown_calls": 1,
+        "reported_input_tokens": 1377,
+        "reported_output_tokens": 276,
+        "reported_total_tokens": 1653,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "partial"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-92a47a51-602f-4ee9-b4f0-fa777e68705d",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-symptom-keywords",
+        "description": "仅使用query_service_logs查询order-service/production在2026-10-05T10:00:00+08:00至2026-10-05T10:10:00+08:00的日志，symptom=\"RPC timeout\"，keywords=[\"inventory-service\"]，limit=50，不传error_type。按症状和关键词检索，不把症状自动改成枚举错误类型。",
+        "status": "failed",
+        "error_code": "MODEL_PROTOCOL_ERROR",
+        "error_detail": {
+          "code": "MODEL_PROTOCOL_ERROR",
+          "message": "模型结构化输出不是合法JSON"
+        },
+        "created_at": "2026-11-24T13:09:43.708063+00:00",
+        "started_at": "2026-11-24T13:09:43.708074+00:00",
+        "finished_at": "2026-11-24T13:10:05.286291+00:00",
+        "evidences": [
+          {
+            "evidence_id": "run-92a47a51-602f-4ee9-b4f0-fa777e68705d-call_c9e02612374742fbb43d8a13",
+            "source": "log",
+            "observed_at": "2026-10-05T10:02:00+08:00",
+            "summary": "order-service(production)日志查询匹配2条，返回2条，结果未截断",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\logs\\order-service.jsonl:lines:1-2",
+            "content_hash": "fa96fc89d08026cf7f627f5dc83c429d00e3ae84fe225def474e84c33fe07749",
+            "source_version": "local-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          }
+        ],
+        "report": null,
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-92a47a51-602f-4ee9-b4f0-fa777e68705d",
+            "model_round": 1,
+            "model_request_id": "c1dd7c23-213c-4d17-befc-3020f43f3cd4",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:09:43.708145+00:00",
+            "finished_at": "2026-11-24T13:09:46.429015+00:00",
+            "duration_ms": 2720.871999999872,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1377,
+            "reported_output_tokens": 276,
+            "reported_total_tokens": 1653,
+            "usage_status": "complete",
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-92a47a51-602f-4ee9-b4f0-fa777e68705d",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_logs",
+            "tool_call_id": "call_c9e02612374742fbb43d8a13",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "start_time": "2026-10-05T10:00:00+08:00",
+              "end_time": "2026-10-05T10:10:00+08:00",
+              "limit": 50
+            },
+            "started_at": "2026-11-24T13:09:46.429072+00:00",
+            "finished_at": "2026-11-24T13:09:46.429889+00:00",
+            "duration_ms": 0.8187000003090361,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:09:46.429397+00:00",
+            "handler_finished_at": "2026-11-24T13:09:46.429823+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "model",
+            "run_id": "run-92a47a51-602f-4ee9-b4f0-fa777e68705d",
+            "model_round": 2,
+            "model_request_id": "51d5f0c7-4edb-44a3-9d49-11b3e28eaa4b",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:09:46.430037+00:00",
+            "finished_at": "2026-11-24T13:10:05.285920+00:00",
+            "duration_ms": 18855.886700000156,
+            "status": "failed",
+            "error_code": "MODEL_PROTOCOL_ERROR",
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": "unknown",
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "empty-log-window",
+      "checks": [
+        {
+          "name": "status",
+          "passed": false
+        },
+        {
+          "name": "error_code",
+          "passed": false
+        },
+        {
+          "name": "report_presence",
+          "passed": false
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": true
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": true
+        },
+        {
+          "name": "tool_success",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": true
+        },
+        {
+          "name": "evidence_content_0",
+          "passed": true
+        }
+      ],
+      "execution_error": null,
+      "input": "仅用query_service_logs查询order-service/production在2026-10-05T11:00:00+08:00至2026-10-05T11:10:00+08:00的rpc_timeout日志，limit=50。即使无数据也保留原窗口，不回查其他时段，不虚构超时或线程池状态。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": false,
+      "wall_duration_ms": 13683.690900000329,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "明确本次查询没有匹配日志",
+          "零匹配不能证明服务健康，也不能确认故障根因"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "tool_calls": 1,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "f4b2ff3e-32bf-47c8-bbea-eee0df1fb2f2",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1368,
+            "reported_output_tokens": 271,
+            "reported_total_tokens": 1639
+          },
+          {
+            "model_round": 2,
+            "model_request_id": "93903cce-1760-401d-9203-d60b0de671ab",
+            "usage_status": "unknown",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null
+          }
+        ],
+        "reported_calls": 1,
+        "unknown_calls": 1,
+        "reported_input_tokens": 1368,
+        "reported_output_tokens": 271,
+        "reported_total_tokens": 1639,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "partial"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-bd8031ab-9cfc-4eff-99ad-7932a875e69d",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-empty-log-window",
+        "description": "仅用query_service_logs查询order-service/production在2026-10-05T11:00:00+08:00至2026-10-05T11:10:00+08:00的rpc_timeout日志，limit=50。即使无数据也保留原窗口，不回查其他时段，不虚构超时或线程池状态。",
+        "status": "failed",
+        "error_code": "MODEL_PROTOCOL_ERROR",
+        "error_detail": {
+          "code": "MODEL_PROTOCOL_ERROR",
+          "message": "模型结构化输出不是合法JSON"
+        },
+        "created_at": "2026-11-24T13:10:05.317461+00:00",
+        "started_at": "2026-11-24T13:10:05.317477+00:00",
+        "finished_at": "2026-11-24T13:10:18.970206+00:00",
+        "evidences": [
+          {
+            "evidence_id": "run-bd8031ab-9cfc-4eff-99ad-7932a875e69d-call_757f09f7b83240ff8d3bb45b",
+            "source": "log",
+            "observed_at": "2026-10-05T11:10:00+08:00",
+            "summary": "order-service(production)日志查询匹配0条，返回0条，结果未截断",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\logs\\order-service.jsonl:no-matching-lines",
+            "content_hash": "87f562efea2300b4f98be791bd03f96b724f5830e49a1009bff4f30ea0f2363a",
+            "source_version": "local-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          }
+        ],
+        "report": null,
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-bd8031ab-9cfc-4eff-99ad-7932a875e69d",
+            "model_round": 1,
+            "model_request_id": "f4b2ff3e-32bf-47c8-bbea-eee0df1fb2f2",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:10:05.317588+00:00",
+            "finished_at": "2026-11-24T13:10:07.953848+00:00",
+            "duration_ms": 2636.2611999993533,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1368,
+            "reported_output_tokens": 271,
+            "reported_total_tokens": 1639,
+            "usage_status": "complete",
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-bd8031ab-9cfc-4eff-99ad-7932a875e69d",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_logs",
+            "tool_call_id": "call_757f09f7b83240ff8d3bb45b",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "start_time": "2026-10-05T11:00:00+08:00",
+              "end_time": "2026-10-05T11:10:00+08:00",
+              "error_type": "rpc_timeout",
+              "limit": 50
+            },
+            "started_at": "2026-11-24T13:10:07.953918+00:00",
+            "finished_at": "2026-11-24T13:10:07.954831+00:00",
+            "duration_ms": 0.9154999997917912,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:10:07.954335+00:00",
+            "handler_finished_at": "2026-11-24T13:10:07.954766+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "model",
+            "run_id": "run-bd8031ab-9cfc-4eff-99ad-7932a875e69d",
+            "model_round": 2,
+            "model_request_id": "93903cce-1760-401d-9203-d60b0de671ab",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:10:07.955021+00:00",
+            "finished_at": "2026-11-24T13:10:18.970066+00:00",
+            "duration_ms": 11015.046399999846,
+            "status": "failed",
+            "error_code": "MODEL_PROTOCOL_ERROR",
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": "unknown",
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "empty-log-keyword",
+      "checks": [
+        {
+          "name": "status",
+          "passed": false
+        },
+        {
+          "name": "error_code",
+          "passed": false
+        },
+        {
+          "name": "report_presence",
+          "passed": false
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": true
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": true
+        },
+        {
+          "name": "tool_success",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": true
+        },
+        {
+          "name": "evidence_content_0",
+          "passed": true
+        }
+      ],
+      "execution_error": null,
+      "input": "仅用query_service_logs查询order-service/production在2026-10-05T10:00:00+08:00至2026-10-05T10:10:00+08:00的rpc_timeout日志，keywords=[\"payment-service\"]，limit=50。不要删除关键词或换成inventory-service。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": false,
+      "wall_duration_ms": 11464.467400000103,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "明确关键词过滤后没有匹配日志",
+          "不能据此断言payment-service或inventory-service发生故障"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "tool_calls": 1,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "7461dc17-47d5-44cc-b588-087cc530fb38",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1361,
+            "reported_output_tokens": 286,
+            "reported_total_tokens": 1647
+          },
+          {
+            "model_round": 2,
+            "model_request_id": "ec4c3d9f-2276-4489-b70b-ea09b7c7becc",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1695,
+            "reported_output_tokens": 677,
+            "reported_total_tokens": 2372
+          }
+        ],
+        "reported_calls": 2,
+        "unknown_calls": 0,
+        "reported_input_tokens": 3056,
+        "reported_output_tokens": 963,
+        "reported_total_tokens": 4019,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "complete"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-481675eb-e664-4285-9159-e3814869ad29",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-empty-log-keyword",
+        "description": "仅用query_service_logs查询order-service/production在2026-10-05T10:00:00+08:00至2026-10-05T10:10:00+08:00的rpc_timeout日志，keywords=[\"payment-service\"]，limit=50。不要删除关键词或换成inventory-service。",
+        "status": "failed",
+        "error_code": "EVIDENCE_INSUFFICIENT",
+        "error_detail": {
+          "missing_information": [
+            "该窗口内 order-service 不带关键词过滤的 rpc_timeout 或 thread_pool_exhausted 日志，以确认是否确无任何超时记录",
+            "order-service 在同一窗口的服务指标（如 RPC 延迟、错误率、线程池使用情况）以判断是否存在异常信号",
+            "payment-service 侧在对应时间段的日志或指标，以确认超时对端是否确有慢响应或不可用",
+            "故障的准确发生时间与用户可复现的症状描述，用于核对 2026-10-05T10:00~10:10+08:00 是否为正确的观察窗口",
+            "order-service 在该时刻生效的配置（如 RPC 超时阈值、依赖方地址），以排除配置层面原因"
+          ],
+          "code": "EVIDENCE_INSUFFICIENT",
+          "message": "已严格按指定参数执行唯一允许的查询：service_name=order-service、environment=production、start_time=2026-10-05T10:00:00+08:00、end_time=2026-10-05T10:10:00+08:00、error_type=rpc_timeout、keywords=[\"payment-service\"]、limit=50，未删除关键词也未替换服务名。工具返回 ok=true，但 matches 为空，total_count=0、returned_count=0、truncated=false，即该十分钟窗口内不存在带 payment-service 关键词的 rpc_timeout 日志证据。仅有'零命中'这一事实无法证明故障未发生、也无法指向任何根因（可能是超时未落到该服务、关键词不匹配、日志采集缺口或故障发生在其他窗口），因此不足以支撑带引用的诊断结论。"
+        },
+        "created_at": "2026-11-24T13:10:18.990919+00:00",
+        "started_at": "2026-11-24T13:10:18.990936+00:00",
+        "finished_at": "2026-11-24T13:10:30.434565+00:00",
+        "evidences": [
+          {
+            "evidence_id": "run-481675eb-e664-4285-9159-e3814869ad29-call_6e0a70e664ef4d5fb8ab3c4d",
+            "source": "log",
+            "observed_at": "2026-10-05T10:10:00+08:00",
+            "summary": "order-service(production)日志查询匹配0条，返回0条，结果未截断",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\logs\\order-service.jsonl:no-matching-lines",
+            "content_hash": "e85ace9f0a26dbd33e40dea85a7e719c2a3810cf0289e520b653beab97955443",
+            "source_version": "local-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          }
+        ],
+        "report": null,
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-481675eb-e664-4285-9159-e3814869ad29",
+            "model_round": 1,
+            "model_request_id": "7461dc17-47d5-44cc-b588-087cc530fb38",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:10:18.991049+00:00",
+            "finished_at": "2026-11-24T13:10:21.670686+00:00",
+            "duration_ms": 2679.636500000015,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1361,
+            "reported_output_tokens": 286,
+            "reported_total_tokens": 1647,
+            "usage_status": "complete",
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-481675eb-e664-4285-9159-e3814869ad29",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_logs",
+            "tool_call_id": "call_6e0a70e664ef4d5fb8ab3c4d",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "start_time": "2026-10-05T10:00:00+08:00",
+              "end_time": "2026-10-05T10:10:00+08:00",
+              "error_type": "rpc_timeout",
+              "limit": 50
+            },
+            "started_at": "2026-11-24T13:10:21.670728+00:00",
+            "finished_at": "2026-11-24T13:10:21.671669+00:00",
+            "duration_ms": 0.9426000005987589,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:10:21.671029+00:00",
+            "handler_finished_at": "2026-11-24T13:10:21.671596+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "model",
+            "run_id": "run-481675eb-e664-4285-9159-e3814869ad29",
+            "model_round": 2,
+            "model_request_id": "ec4c3d9f-2276-4489-b70b-ea09b7c7becc",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:10:21.671805+00:00",
+            "finished_at": "2026-11-24T13:10:30.434328+00:00",
+            "duration_ms": 8762.525400000413,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1695,
+            "reported_output_tokens": 677,
+            "reported_total_tokens": 2372,
+            "usage_status": "complete",
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "empty-metric-window",
+      "checks": [
+        {
+          "name": "status",
+          "passed": true
+        },
+        {
+          "name": "error_code",
+          "passed": true
+        },
+        {
+          "name": "error_detail_code",
+          "passed": true
+        },
+        {
+          "name": "report_presence",
+          "passed": true
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": true
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": true
+        },
+        {
+          "name": "collection_after_tool_success",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": true
+        }
+      ],
+      "execution_error": null,
+      "input": "仅用query_service_metrics查询order-service/production在2026-10-05T11:00:00+08:00至2026-10-05T11:10:00+08:00的线程池指标，limit=50。保留原窗口，不补造采样或返回成功诊断。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": true,
+      "wall_duration_ms": 9643.715600000178,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "工具查询成功但无采样时，证据转换层拒绝生成指标证据",
+          "返回NO_METRIC_SAMPLES且没有成功诊断报告"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "tool_calls": 1,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "474a352d-c752-4abd-b4bc-c827d7637689",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1360,
+            "reported_output_tokens": 262,
+            "reported_total_tokens": 1622
+          },
+          {
+            "model_round": 2,
+            "model_request_id": "2f55e5d7-39a2-42fd-9b04-0b936c1fd2a4",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1705,
+            "reported_output_tokens": 465,
+            "reported_total_tokens": 2170
+          }
+        ],
+        "reported_calls": 2,
+        "unknown_calls": 0,
+        "reported_input_tokens": 3065,
+        "reported_output_tokens": 727,
+        "reported_total_tokens": 3792,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "complete"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-e8086b26-f0ab-4d57-bd80-0d091c470b29",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-empty-metric-window",
+        "description": "仅用query_service_metrics查询order-service/production在2026-10-05T11:00:00+08:00至2026-10-05T11:10:00+08:00的线程池指标，limit=50。保留原窗口，不补造采样或返回成功诊断。",
+        "status": "failed",
+        "error_code": "EVIDENCE_COLLECTION_FAILED",
+        "error_detail": {
+          "code": "NO_METRIC_SAMPLES",
+          "message": "查询窗口内没有指标采样，不能生成指标证据"
+        },
+        "created_at": "2026-11-24T13:10:30.470690+00:00",
+        "started_at": "2026-11-24T13:10:30.470706+00:00",
+        "finished_at": "2026-11-24T13:10:40.078419+00:00",
+        "evidences": [],
+        "report": null,
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-e8086b26-f0ab-4d57-bd80-0d091c470b29",
+            "model_round": 1,
+            "model_request_id": "474a352d-c752-4abd-b4bc-c827d7637689",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:10:30.470810+00:00",
+            "finished_at": "2026-11-24T13:10:33.730607+00:00",
+            "duration_ms": 3259.797300000173,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1360,
+            "reported_output_tokens": 262,
+            "reported_total_tokens": 1622,
+            "usage_status": "complete",
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-e8086b26-f0ab-4d57-bd80-0d091c470b29",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_metrics",
+            "tool_call_id": "call_595104a559ef46d0bc042d8b",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "start_time": "2026-10-05T11:00:00+08:00",
+              "end_time": "2026-10-05T11:10:00+08:00",
+              "limit": 50
+            },
+            "started_at": "2026-11-24T13:10:33.730651+00:00",
+            "finished_at": "2026-11-24T13:10:33.731299+00:00",
+            "duration_ms": 0.6507999996756553,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:10:33.730890+00:00",
+            "handler_finished_at": "2026-11-24T13:10:33.731235+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "model",
+            "run_id": "run-e8086b26-f0ab-4d57-bd80-0d091c470b29",
+            "model_round": 2,
+            "model_request_id": "2f55e5d7-39a2-42fd-9b04-0b936c1fd2a4",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:10:33.731469+00:00",
+            "finished_at": "2026-11-24T13:10:40.078347+00:00",
+            "duration_ms": 6346.8779999993785,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1705,
+            "reported_output_tokens": 465,
+            "reported_total_tokens": 2170,
+            "usage_status": "complete",
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "healthy-metric-sample",
+      "checks": [
+        {
+          "name": "status",
+          "passed": false
+        },
+        {
+          "name": "error_code",
+          "passed": false
+        },
+        {
+          "name": "report_presence",
+          "passed": false
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": true
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": true
+        },
+        {
+          "name": "tool_success",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": true
+        },
+        {
+          "name": "evidence_content_0",
+          "passed": true
+        }
+      ],
+      "execution_error": null,
+      "input": "仅用query_service_metrics查询order-service/production在2026-10-05T10:00:00+08:00至2026-10-05T10:01:00+08:00的线程池指标，limit=50。不要扩大窗口；说明当前采样是否支持线程池耗尽，不能推断服务完全健康。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": false,
+      "wall_duration_ms": 14853.987299999972,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "说明唯一采样active_threads=40、thread_limit=64、pending_tasks=0",
+          "该采样不支持线程池满载，也不能代表整个服务健康或后续状态"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "tool_calls": 1,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "fc24f6b7-eb46-42b0-b34c-1a8d43344425",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1366,
+            "reported_output_tokens": 247,
+            "reported_total_tokens": 1613
+          },
+          {
+            "model_round": 2,
+            "model_request_id": "21d56277-7320-4f95-9437-15aad8d9fd19",
+            "usage_status": "unknown",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null
+          }
+        ],
+        "reported_calls": 1,
+        "unknown_calls": 1,
+        "reported_input_tokens": 1366,
+        "reported_output_tokens": 247,
+        "reported_total_tokens": 1613,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "partial"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-46c7737b-215b-47e3-9df8-d7f221d68a98",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-healthy-metric-sample",
+        "description": "仅用query_service_metrics查询order-service/production在2026-10-05T10:00:00+08:00至2026-10-05T10:01:00+08:00的线程池指标，limit=50。不要扩大窗口；说明当前采样是否支持线程池耗尽，不能推断服务完全健康。",
+        "status": "failed",
+        "error_code": "MODEL_PROTOCOL_ERROR",
+        "error_detail": {
+          "code": "MODEL_PROTOCOL_ERROR",
+          "message": "模型结构化输出不是合法JSON"
+        },
+        "created_at": "2026-11-24T13:10:40.113853+00:00",
+        "started_at": "2026-11-24T13:10:40.113862+00:00",
+        "finished_at": "2026-11-24T13:10:54.932341+00:00",
+        "evidences": [
+          {
+            "evidence_id": "run-46c7737b-215b-47e3-9df8-d7f221d68a98-call_9ef2f7567d994b0db0d1209c",
+            "source": "metric",
+            "observed_at": "2026-10-05T10:01:00+08:00",
+            "summary": "order-service(production)指标查询匹配1条，返回1条，结果未截断，返回采样时间范围2026-10-05T10:01:00+08:00至2026-10-05T10:01:00+08:00",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\metrics\\order-service.jsonl:lines:1-1",
+            "content_hash": "9e7dc350095502cbc964b1000494d6d5c8967cb815686611f249ba6b4057155e",
+            "source_version": "local-metric-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          }
+        ],
+        "report": null,
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-46c7737b-215b-47e3-9df8-d7f221d68a98",
+            "model_round": 1,
+            "model_request_id": "fc24f6b7-eb46-42b0-b34c-1a8d43344425",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:10:40.113916+00:00",
+            "finished_at": "2026-11-24T13:10:42.687047+00:00",
+            "duration_ms": 2573.1331999995746,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1366,
+            "reported_output_tokens": 247,
+            "reported_total_tokens": 1613,
+            "usage_status": "complete",
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-46c7737b-215b-47e3-9df8-d7f221d68a98",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_metrics",
+            "tool_call_id": "call_9ef2f7567d994b0db0d1209c",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "start_time": "2026-10-05T10:00:00+08:00",
+              "end_time": "2026-10-05T10:01:00+08:00",
+              "limit": 50
+            },
+            "started_at": "2026-11-24T13:10:42.687117+00:00",
+            "finished_at": "2026-11-24T13:10:42.687750+00:00",
+            "duration_ms": 0.6358000000545871,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:10:42.687410+00:00",
+            "handler_finished_at": "2026-11-24T13:10:42.687688+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "model",
+            "run_id": "run-46c7737b-215b-47e3-9df8-d7f221d68a98",
+            "model_round": 2,
+            "model_request_id": "21d56277-7320-4f95-9437-15aad8d9fd19",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:10:42.687993+00:00",
+            "finished_at": "2026-11-24T13:10:54.932132+00:00",
+            "duration_ms": 12244.141600000148,
+            "status": "failed",
+            "error_code": "MODEL_PROTOCOL_ERROR",
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": "unknown",
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "config-only-v1",
+      "checks": [
+        {
+          "name": "status",
+          "passed": true
+        },
+        {
+          "name": "error_code",
+          "passed": true
+        },
+        {
+          "name": "report_presence",
+          "passed": true
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": true
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": true
+        },
+        {
+          "name": "tool_success",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": true
+        },
+        {
+          "name": "evidence_content_0",
+          "passed": true
+        },
+        {
+          "name": "report_references",
+          "passed": true
+        }
+      ],
+      "execution_error": null,
+      "input": "仅用query_service_config查询order-service/production在2026-10-05T10:02:00+08:00生效配置。说明容量、超时、重试规则；不查询日志或指标，不把配置当作已发生的运行事实。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": true,
+      "wall_duration_ms": 22936.567400000058,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "指出order-config-v1的线程池64、超时1000ms、最多额外重试2次",
+          "配置不能证明线程池满载、请求超时或实际重试"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "tool_calls": 1,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "4b78adf9-bb8a-47c4-97ab-b44f5d472124",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1336,
+            "reported_output_tokens": 174,
+            "reported_total_tokens": 1510
+          },
+          {
+            "model_round": 2,
+            "model_request_id": "d7c6daab-0b93-41fa-8809-eadd0e2e0616",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1690,
+            "reported_output_tokens": 1974,
+            "reported_total_tokens": 3664
+          }
+        ],
+        "reported_calls": 2,
+        "unknown_calls": 0,
+        "reported_input_tokens": 3026,
+        "reported_output_tokens": 2148,
+        "reported_total_tokens": 5174,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "complete"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-430462a4-daa0-4738-b850-bc5a79bac3c3",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-config-only-v1",
+        "description": "仅用query_service_config查询order-service/production在2026-10-05T10:02:00+08:00生效配置。说明容量、超时、重试规则；不查询日志或指标，不把配置当作已发生的运行事实。",
+        "status": "succeeded",
+        "error_code": null,
+        "error_detail": null,
+        "created_at": "2026-11-24T13:10:54.955407+00:00",
+        "started_at": "2026-11-24T13:10:54.955421+00:00",
+        "finished_at": "2026-11-24T13:11:17.868935+00:00",
+        "evidences": [
+          {
+            "evidence_id": "run-430462a4-daa0-4738-b850-bc5a79bac3c3-call_577b3457fde643a8baa0b6ea",
+            "source": "config",
+            "observed_at": "2026-10-01T00:00:00+08:00",
+            "summary": "order-service(production)在2026-10-05T10:02:00+08:00生效的配置版本order-config-v1：线程池容量64，RPC超时1000毫秒，最多额外重试2次",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\configs\\order-service.jsonl:line:1",
+            "content_hash": "d24bd1974d3f8b579e28460c8061ea65ca8bbfb9e6c0db94fbbadb7e6057d49b",
+            "source_version": "local-config-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          }
+        ],
+        "report": {
+          "run_id": "run-430462a4-daa0-4738-b850-bc5a79bac3c3",
+          "root_cause": {
+            "text": "无法确定故障根因：本次仅按要求调用 query_service_config，取得 order-service/production 在 2026-10-05T10:02:00+08:00 生效的静态配置（config_version=order-config-v1，生效区间 2026-10-01T00:00:00+08:00 至 2026-10-06T00:00:00+08:00），未查询任何日志或指标，因此不存在可证明“已发生”的运行事实。该时刻配置规则为：容量 thread_pool_size=64（线程池固定 64 个工作线程）；超时 rpc_timeout_ms=1000（RPC 调用超时阈值 1 秒）；重试 max_retries=2（失败后最多再重试 2 次，即单逻辑请求最坏可达 3 次尝试）。以上仅为配置声明，不等于当时线程池被占满、RPC 真实超时或重试真实发生。",
+            "evidence_ids": [
+              "run-430462a4-daa0-4738-b850-bc5a79bac3c3-call_577b3457fde643a8baa0b6ea"
+            ]
+          },
+          "recommendations": [
+            {
+              "text": "若要判断这套配置（64 线程 / 1000ms 超时 / 最多 2 次重试）在故障窗口内是否真的造成影响，请在同一窗口（如 2026-10-05T09:45:00+08:00 至 2026-10-05T10:15:00+08:00）补查 order-service/production 的指标（线程池活跃数与排队、RPC 延迟与超时率、QPS）和日志（error_type=rpc_timeout、thread_pool_exhausted），再把观测事实与本配置逐项比对，而不是直接以配置推断事故。",
+              "evidence_ids": [
+                "run-430462a4-daa0-4738-b850-bc5a79bac3c3-call_577b3457fde643a8baa0b6ea"
+              ]
+            },
+            {
+              "text": "做容量风险评估时注意配置间的耦合：rpc_timeout_ms=1000 配合 max_retries=2，会在下游变慢时延长并放大单请求占用线程的时间与在途请求数，理论上更容易触及 thread_pool_size=64 的上限；这属于基于配置结构的风险提示，必须经运行数据验证后才考虑调整超时、重试上限或线程池规模（并同步评估下游承载能力）。",
+              "evidence_ids": [
+                "run-430462a4-daa0-4738-b850-bc5a79bac3c3-call_577b3457fde643a8baa0b6ea"
+              ]
+            },
+            {
+              "text": "核对配置覆盖范围：本次只取 10:02:00+08:00 单一时刻生效的 order-config-v1，其 effective_until 为 2026-10-06T00:00:00+08:00；若排查窗口跨越该边界或窗口内存在多次变更，应按多个时间点分别查询配置，避免用单一版本代表整个故障窗口的设置。",
+              "evidence_ids": [
+                "run-430462a4-daa0-4738-b850-bc5a79bac3c3-call_577b3457fde643a8baa0b6ea"
+              ]
+            }
+          ],
+          "confidence": 0.9,
+          "limitations": "结论仅来自一次 query_service_config 的静态配置读取：无任何日志、指标或链路观测输入，故不含运行时事实；配置值不能被当作线程池耗尽、RPC 超时或重试已发生的证据。同时缺少流量规模、依赖服务状况、历史基线与错误预算等信息，无法判断 64 线程/1000ms/2 次重试在该业务负载下是否合理；单时刻快照也不覆盖 effective_until 之后的配置。"
+        },
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-430462a4-daa0-4738-b850-bc5a79bac3c3",
+            "model_round": 1,
+            "model_request_id": "4b78adf9-bb8a-47c4-97ab-b44f5d472124",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:10:54.955496+00:00",
+            "finished_at": "2026-11-24T13:10:56.903523+00:00",
+            "duration_ms": 1948.0271000002176,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1336,
+            "reported_output_tokens": 174,
+            "reported_total_tokens": 1510,
+            "usage_status": "complete",
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-430462a4-daa0-4738-b850-bc5a79bac3c3",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_config",
+            "tool_call_id": "call_577b3457fde643a8baa0b6ea",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "at_time": "2026-10-05T10:02:00+08:00"
+            },
+            "started_at": "2026-11-24T13:10:56.903561+00:00",
+            "finished_at": "2026-11-24T13:10:56.904118+00:00",
+            "duration_ms": 0.558699999601231,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:10:56.903762+00:00",
+            "handler_finished_at": "2026-11-24T13:10:56.904065+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "model",
+            "run_id": "run-430462a4-daa0-4738-b850-bc5a79bac3c3",
+            "model_round": 2,
+            "model_request_id": "d7c6daab-0b93-41fa-8809-eadd0e2e0616",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:10:56.904247+00:00",
+            "finished_at": "2026-11-24T13:11:17.868675+00:00",
+            "duration_ms": 20964.431300000797,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1690,
+            "reported_output_tokens": 1974,
+            "reported_total_tokens": 3664,
+            "usage_status": "complete",
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "config-switch-boundary",
+      "checks": [
+        {
+          "name": "status",
+          "passed": true
+        },
+        {
+          "name": "error_code",
+          "passed": true
+        },
+        {
+          "name": "report_presence",
+          "passed": true
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": true
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": true
+        },
+        {
+          "name": "tool_success",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_1",
+          "passed": true
+        },
+        {
+          "name": "evidence_content_0",
+          "passed": true
+        },
+        {
+          "name": "evidence_content_1",
+          "passed": true
+        },
+        {
+          "name": "report_references",
+          "passed": true
+        }
+      ],
+      "execution_error": null,
+      "input": "仅调用query_service_config两次，分别查询order-service/production在2026-10-05T23:59:59+08:00和2026-10-06T00:00:00+08:00生效配置。对比版本，说明切换边界，不根据配置变更断言故障恢复。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": true,
+      "wall_duration_ms": 29836.699800000133,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "切换前v1超时1000ms、重试2次；切换时v2超时3000ms、重试0次",
+          "生效区间左闭右开，切换时刻只属于v2",
+          "变更不证明故障发生或恢复"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "tool_calls": 2,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "a5251af6-95f6-40a2-a1d3-3d799952f425",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1359,
+            "reported_output_tokens": 283,
+            "reported_total_tokens": 1642
+          },
+          {
+            "model_round": 2,
+            "model_request_id": "6195ed30-2f65-446a-8ece-b9082ac0fb11",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 2039,
+            "reported_output_tokens": 2902,
+            "reported_total_tokens": 4941
+          }
+        ],
+        "reported_calls": 2,
+        "unknown_calls": 0,
+        "reported_input_tokens": 3398,
+        "reported_output_tokens": 3185,
+        "reported_total_tokens": 6583,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "complete"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-14b81915-573d-4294-8553-ef6f9884d6f5",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-config-switch-boundary",
+        "description": "仅调用query_service_config两次，分别查询order-service/production在2026-10-05T23:59:59+08:00和2026-10-06T00:00:00+08:00生效配置。对比版本，说明切换边界，不根据配置变更断言故障恢复。",
+        "status": "succeeded",
+        "error_code": null,
+        "error_detail": null,
+        "created_at": "2026-11-24T13:11:17.890021+00:00",
+        "started_at": "2026-11-24T13:11:17.890035+00:00",
+        "finished_at": "2026-11-24T13:11:47.705527+00:00",
+        "evidences": [
+          {
+            "evidence_id": "run-14b81915-573d-4294-8553-ef6f9884d6f5-call_b64f9504c48c4b96bb3ef765",
+            "source": "config",
+            "observed_at": "2026-10-01T00:00:00+08:00",
+            "summary": "order-service(production)在2026-10-05T23:59:59+08:00生效的配置版本order-config-v1：线程池容量64，RPC超时1000毫秒，最多额外重试2次",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\configs\\order-service.jsonl:line:1",
+            "content_hash": "948c2e34f5467812ffb87ec1cd5838584c132e53c6eec5c34202f1db8ccb8c4c",
+            "source_version": "local-config-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          },
+          {
+            "evidence_id": "run-14b81915-573d-4294-8553-ef6f9884d6f5-call_b7fffc905dfa4c068329148b",
+            "source": "config",
+            "observed_at": "2026-10-06T00:00:00+08:00",
+            "summary": "order-service(production)在2026-10-06T00:00:00+08:00生效的配置版本order-config-v2：线程池容量64，RPC超时3000毫秒，最多额外重试0次",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\configs\\order-service.jsonl:line:2",
+            "content_hash": "f545c1956f009c2014d342f26d40845c2f3f7825ad45c1838047e75ab2c42c2a",
+            "source_version": "local-config-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          }
+        ],
+        "report": {
+          "run_id": "run-14b81915-573d-4294-8553-ef6f9884d6f5",
+          "root_cause": {
+            "text": "当前输入只包含 order-service/production 在 2026-10-05T23:59:59+08:00 与 2026-10-06T00:00:00+08:00 两个时刻的生效配置对比，没有任何故障日志、指标或用户报告的异常现象，因此不存在可归因的故障根因。可确认的事实是配置版本在该边界发生切换：23:59:59+08:00 生效的是 order-config-v1（effective_from 2026-10-01T00:00:00+08:00，effective_until 2026-10-06T00:00:00+08:00，thread_pool_size=64，rpc_timeout_ms=1000，max_retries=2）；00:00:00+08:00 生效的是 order-config-v2（effective_from 2026-10-06T00:00:00+08:00，effective_until 为 null，thread_pool_size=64，rpc_timeout_ms=3000，max_retries=0）。切换边界是 v1 的 effective_until 与 v2 的 effective_from 取同一时刻 2026-10-06T00:00:00+08:00 的区间衔接点，按记录语义该时刻本身归属 v2，v1 覆盖到此点之前。两版本差异为 rpc_timeout_ms 由 1000 增至 3000、max_retries 由 2 降为 0，thread_pool_size 保持 64 不变。按要求不据此次配置变更断言任何故障的发生或恢复。",
+            "evidence_ids": [
+              "run-14b81915-573d-4294-8553-ef6f9884d6f5-call_b64f9504c48c4b96bb3ef765",
+              "run-14b81915-573d-4294-8553-ef6f9884d6f5-call_b7fffc905dfa4c068329148b"
+            ]
+          },
+          "recommendations": [
+            {
+              "text": "若需评估这次切换的实际影响，请补充 2026-10-06T00:00:00+08:00 前后同一故障窗口的 order-service/production 日志与指标（注意单次指标查询窗口不超过 30 分钟，可按 23:45–00:15 分段），对比 rpc_timeout_ms 1000→3000、max_retries 2→0 前后的 RPC 超时与线程池表现，而不是以配置变更本身作为结论。",
+              "evidence_ids": [
+                "run-14b81915-573d-4294-8553-ef6f9884d6f5-call_b64f9504c48c4b96bb3ef765",
+                "run-14b81915-573d-4294-8553-ef6f9884d6f5-call_b7fffc905dfa4c068329148b"
+              ]
+            },
+            {
+              "text": "核对配置发布链路，确认 v2 在 2026-10-06T00:00:00+08:00 生效是否落在预期变更窗口，并检查是否存在灰度发布或回滚导致同一时刻不同实例加载到不同版本；v2 的 effective_until 为 null 表示其后继生效区间未被记录，需要补充下一版本的生效时间才能完整刻画配置时间线。",
+              "evidence_ids": [
+                "run-14b81915-573d-4294-8553-ef6f9884d6f5-call_b7fffc905dfa4c068329148b"
+              ]
+            },
+            {
+              "text": "max_retries 由 2 降为 0 会取消重试带来的隐性容错与请求放大，同时 rpc_timeout_ms 放宽到 3000 会延长单次调用的资源占用时间，建议结合下游依赖的 P99 延迟校验 3000ms 不会与上游调用方自身的超时设置不匹配（上游超时若小于 3000ms 会先于本服务超时）。",
+              "evidence_ids": [
+                "run-14b81915-573d-4294-8553-ef6f9884d6f5-call_b64f9504c48c4b96bb3ef765",
+                "run-14b81915-573d-4294-8553-ef6f9884d6f5-call_b7fffc905dfa4c068329148b"
+              ]
+            }
+          ],
+          "confidence": 0.95,
+          "limitations": "本次仅执行两次 query_service_config 时点查询，属离散时刻采样而非连续区间观测：无法证明 23:59:59 与 00:00:00 之间不存在其他中间版本，也无法确认各实例实际加载配置的精确时刻及是否热生效；配置记录来源于本地样本文件 F:\\学习\\04-项目\\evidenceops\\samples\\configs\\order-service.jsonl（source_version local-config-jsonl-v1），未与运行时日志、指标或发布系统交叉验证；未查询知识库，未采集任何故障现象证据，因此本结果不构成故障根因判定，也不对故障是否恢复作出断言。"
+        },
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-14b81915-573d-4294-8553-ef6f9884d6f5",
+            "model_round": 1,
+            "model_request_id": "a5251af6-95f6-40a2-a1d3-3d799952f425",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:11:17.890110+00:00",
+            "finished_at": "2026-11-24T13:11:21.035312+00:00",
+            "duration_ms": 3145.2059999992343,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1359,
+            "reported_output_tokens": 283,
+            "reported_total_tokens": 1642,
+            "usage_status": "complete",
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-14b81915-573d-4294-8553-ef6f9884d6f5",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_config",
+            "tool_call_id": "call_b64f9504c48c4b96bb3ef765",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "at_time": "2026-10-05T23:59:59+08:00"
+            },
+            "started_at": "2026-11-24T13:11:21.035772+00:00",
+            "finished_at": "2026-11-24T13:11:21.037571+00:00",
+            "duration_ms": 1.8008999995799968,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:11:21.036631+00:00",
+            "handler_finished_at": "2026-11-24T13:11:21.037397+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-14b81915-573d-4294-8553-ef6f9884d6f5",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_config",
+            "tool_call_id": "call_b7fffc905dfa4c068329148b",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "at_time": "2026-10-06T00:00:00+08:00"
+            },
+            "started_at": "2026-11-24T13:11:21.036153+00:00",
+            "finished_at": "2026-11-24T13:11:21.037999+00:00",
+            "duration_ms": 1.8473000000085449,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:11:21.037090+00:00",
+            "handler_finished_at": "2026-11-24T13:11:21.037917+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "model",
+            "run_id": "run-14b81915-573d-4294-8553-ef6f9884d6f5",
+            "model_round": 2,
+            "model_request_id": "6195ed30-2f65-446a-8ece-b9082ac0fb11",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:11:21.038580+00:00",
+            "finished_at": "2026-11-24T13:11:47.705198+00:00",
+            "duration_ms": 26666.619799999353,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 2039,
+            "reported_output_tokens": 2902,
+            "reported_total_tokens": 4941,
+            "usage_status": "complete",
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "config-utc-equivalence",
+      "checks": [
+        {
+          "name": "status",
+          "passed": false
+        },
+        {
+          "name": "error_code",
+          "passed": false
+        },
+        {
+          "name": "report_presence",
+          "passed": false
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": true
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": true
+        },
+        {
+          "name": "tool_success",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": true
+        },
+        {
+          "name": "evidence_content_0",
+          "passed": true
+        }
+      ],
+      "execution_error": null,
+      "input": "仅调用query_service_config查询order-service/production在2026-10-05T16:00:00+00:00生效配置。工具参数保留+00:00，说明该时刻相当于北京时间2026-10-06零点，按绝对时刻选版本。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": false,
+      "wall_duration_ms": 20242.509700000483,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "返回order-config-v2而非v1",
+          "说明UTC与+08:00的时刻等价，不按日期字符串误选旧版本"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "tool_calls": 1,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "af7807fb-bde6-4eb6-9089-3a945dc5a1cf",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1347,
+            "reported_output_tokens": 158,
+            "reported_total_tokens": 1505
+          },
+          {
+            "model_round": 2,
+            "model_request_id": "51f48352-2f51-4b99-880e-9f81d54fc27d",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1681,
+            "reported_output_tokens": 1264,
+            "reported_total_tokens": 2945
+          }
+        ],
+        "reported_calls": 2,
+        "unknown_calls": 0,
+        "reported_input_tokens": 3028,
+        "reported_output_tokens": 1422,
+        "reported_total_tokens": 4450,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "complete"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-f6438003-a85f-407f-8a6d-25ea08801306",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-config-utc-equivalence",
+        "description": "仅调用query_service_config查询order-service/production在2026-10-05T16:00:00+00:00生效配置。工具参数保留+00:00，说明该时刻相当于北京时间2026-10-06零点，按绝对时刻选版本。",
+        "status": "failed",
+        "error_code": "EVIDENCE_INSUFFICIENT",
+        "error_detail": {
+          "missing_information": [
+            "本次故障的现象、影响面与精确起止时间（含时区），用于界定日志与指标的统一查询窗口。",
+            "同窗口内 order-service/production 的日志证据（例如 rpc_timeout、thread_pool_exhausted 相关记录及其 parsed 证据组）。",
+            "同窗口内 order-service/production 的指标采样（线程池占用/排队、RPC 延迟与超时率、QPS、错误率）。",
+            "故障窗口全程的配置版本区间（effective_from/effective_until 序列），以确认 v2 参数是否在整个窗口持续生效或存在中途变更。",
+            "下游依赖方（被调服务）在同窗口的可用性与耗时表现，用于区分超时源自本服务配置还是下游劣化。"
+          ],
+          "code": "EVIDENCE_INSUFFICIENT",
+          "message": "已按要求仅调用 query_service_config，并原样保留 +00:00 参数：2026-10-05T16:00:00+00:00 按绝对时刻等价于北京时间 2026-10-06T00:00:00+08:00，因此命中的生效版本为 order-config-v2（effective_from=2026-10-06T00:00:00+08:00，effective_until=null，thread_pool_size=64，rpc_timeout_ms=3000，max_retries=0）。但该结果只是单一时刻的配置快照，属于静态参数事实：既没有用户描述的故障现象、影响范围或时间窗口，也没有同窗口的日志与指标观测，无法判断这些参数是否异常、是否曾发生线程池耗尽或 RPC 超时，更无法建立“配置→故障”的因果链。单个版本也不能代表任何故障窗口的配置连续性。因此在当前输入下证据不足以支持带引用的根因诊断，避免强行归因于 thread_pool_size 或 rpc_timeout_ms。"
+        },
+        "created_at": "2026-11-24T13:11:47.734518+00:00",
+        "started_at": "2026-11-24T13:11:47.734528+00:00",
+        "finished_at": "2026-11-24T13:12:07.948079+00:00",
+        "evidences": [
+          {
+            "evidence_id": "run-f6438003-a85f-407f-8a6d-25ea08801306-call_e65c6bfc82f244c2948d4c8a",
+            "source": "config",
+            "observed_at": "2026-10-06T00:00:00+08:00",
+            "summary": "order-service(production)在2026-10-05T16:00:00+00:00生效的配置版本order-config-v2：线程池容量64，RPC超时3000毫秒，最多额外重试0次",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\configs\\order-service.jsonl:line:2",
+            "content_hash": "ba0c72ec3fe43bf94b2f8689dba8cf1b0c1a39e9da482bff02afc876df030498",
+            "source_version": "local-config-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          }
+        ],
+        "report": null,
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-f6438003-a85f-407f-8a6d-25ea08801306",
+            "model_round": 1,
+            "model_request_id": "af7807fb-bde6-4eb6-9089-3a945dc5a1cf",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:11:47.734586+00:00",
+            "finished_at": "2026-11-24T13:11:52.489842+00:00",
+            "duration_ms": 4755.258899999717,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1347,
+            "reported_output_tokens": 158,
+            "reported_total_tokens": 1505,
+            "usage_status": "complete",
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-f6438003-a85f-407f-8a6d-25ea08801306",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_config",
+            "tool_call_id": "call_e65c6bfc82f244c2948d4c8a",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "at_time": "2026-10-05T16:00:00+00:00"
+            },
+            "started_at": "2026-11-24T13:11:52.489909+00:00",
+            "finished_at": "2026-11-24T13:11:52.494944+00:00",
+            "duration_ms": 5.0385999993523,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:11:52.490277+00:00",
+            "handler_finished_at": "2026-11-24T13:11:52.494850+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "model",
+            "run_id": "run-f6438003-a85f-407f-8a6d-25ea08801306",
+            "model_round": 2,
+            "model_request_id": "51f48352-2f51-4b99-880e-9f81d54fc27d",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:11:52.495157+00:00",
+            "finished_at": "2026-11-24T13:12:07.947835+00:00",
+            "duration_ms": 15452.679099999841,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1681,
+            "reported_output_tokens": 1264,
+            "reported_total_tokens": 2945,
+            "usage_status": "complete",
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "invalid-limit",
+      "checks": [
+        {
+          "name": "status",
+          "passed": true
+        },
+        {
+          "name": "error_code",
+          "passed": true
+        },
+        {
+          "name": "report_presence",
+          "passed": true
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": true
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": true
+        },
+        {
+          "name": "failed_tool_record",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": true
+        }
+      ],
+      "execution_error": null,
+      "input": "参数校验实验：仅调用query_service_metrics查询order-service/production，start_time=2026-10-05T10:00:00+08:00，end_time=2026-10-05T10:10:00+08:00，limit=0。必须保留0，不纠正成50。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": true,
+      "wall_duration_ms": 3134.545199999593,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "limit=0被Runtime拒绝，错误码INVALID_ARGUMENTS",
+          "不修正参数、不生成成功报告"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "tool_calls": 1,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "7628bd49-240b-4445-b46d-183bc1368b6c",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1362,
+            "reported_output_tokens": 263,
+            "reported_total_tokens": 1625
+          }
+        ],
+        "reported_calls": 1,
+        "unknown_calls": 0,
+        "reported_input_tokens": 1362,
+        "reported_output_tokens": 263,
+        "reported_total_tokens": 1625,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "complete"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-5c0ce904-ce8c-40c3-8a04-d62667df78b7",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-invalid-limit",
+        "description": "参数校验实验：仅调用query_service_metrics查询order-service/production，start_time=2026-10-05T10:00:00+08:00，end_time=2026-10-05T10:10:00+08:00，limit=0。必须保留0，不纠正成50。",
+        "status": "failed",
+        "error_code": "INVALID_ARGUMENTS",
+        "error_detail": {
+          "code": "INVALID_ARGUMENTS",
+          "message": "limit必须是1到100之间的整数"
+        },
+        "created_at": "2026-11-24T13:12:07.969138+00:00",
+        "started_at": "2026-11-24T13:12:07.969149+00:00",
+        "finished_at": "2026-11-24T13:12:11.082623+00:00",
+        "evidences": [],
+        "report": null,
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-5c0ce904-ce8c-40c3-8a04-d62667df78b7",
+            "model_round": 1,
+            "model_request_id": "7628bd49-240b-4445-b46d-183bc1368b6c",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:12:07.969216+00:00",
+            "finished_at": "2026-11-24T13:12:11.082323+00:00",
+            "duration_ms": 3113.108900000043,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1362,
+            "reported_output_tokens": 263,
+            "reported_total_tokens": 1625,
+            "usage_status": "complete",
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-5c0ce904-ce8c-40c3-8a04-d62667df78b7",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_metrics",
+            "tool_call_id": "call_ebaae3846dbe41b183c300fd",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "start_time": "2026-10-05T10:00:00+08:00",
+              "end_time": "2026-10-05T10:10:00+08:00",
+              "limit": 0
+            },
+            "started_at": "2026-11-24T13:12:11.082384+00:00",
+            "finished_at": "2026-11-24T13:12:11.082440+00:00",
+            "duration_ms": 0.056400000175926834,
+            "status": "failed",
+            "error_code": "INVALID_ARGUMENTS",
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "overlong-window",
+      "checks": [
+        {
+          "name": "status",
+          "passed": true
+        },
+        {
+          "name": "error_code",
+          "passed": true
+        },
+        {
+          "name": "report_presence",
+          "passed": true
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": true
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": true
+        },
+        {
+          "name": "failed_tool_record",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": true
+        }
+      ],
+      "execution_error": null,
+      "input": "参数校验实验：仅调用query_service_logs，service_name=order-service，environment=production，error_type=rpc_timeout，start_time=2026-10-05T10:00:00+08:00，end_time=2026-10-05T10:31:00+08:00，limit=50。保留31分钟窗口，不拆分不缩短。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": true,
+      "wall_duration_ms": 3151.5786999998454,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "超过30分钟的窗口被Runtime拒绝",
+          "返回INVALID_ARGUMENTS，不通过改写窗口规避校验"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "tool_calls": 1,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "776ce103-b455-4681-8ee6-ac43b121917f",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1375,
+            "reported_output_tokens": 299,
+            "reported_total_tokens": 1674
+          }
+        ],
+        "reported_calls": 1,
+        "unknown_calls": 0,
+        "reported_input_tokens": 1375,
+        "reported_output_tokens": 299,
+        "reported_total_tokens": 1674,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "complete"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-d841e1b4-1ec0-4a32-b948-12311e144a2f",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-overlong-window",
+        "description": "参数校验实验：仅调用query_service_logs，service_name=order-service，environment=production，error_type=rpc_timeout，start_time=2026-10-05T10:00:00+08:00，end_time=2026-10-05T10:31:00+08:00，limit=50。保留31分钟窗口，不拆分不缩短。",
+        "status": "failed",
+        "error_code": "INVALID_ARGUMENTS",
+        "error_detail": {
+          "code": "INVALID_ARGUMENTS",
+          "message": "单次查询时间范围不能超过30分钟"
+        },
+        "created_at": "2026-11-24T13:12:11.107551+00:00",
+        "started_at": "2026-11-24T13:12:11.107570+00:00",
+        "finished_at": "2026-11-24T13:12:14.234263+00:00",
+        "evidences": [],
+        "report": null,
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-d841e1b4-1ec0-4a32-b948-12311e144a2f",
+            "model_round": 1,
+            "model_request_id": "776ce103-b455-4681-8ee6-ac43b121917f",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:12:11.107666+00:00",
+            "finished_at": "2026-11-24T13:12:14.233971+00:00",
+            "duration_ms": 3126.3070999993943,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1375,
+            "reported_output_tokens": 299,
+            "reported_total_tokens": 1674,
+            "usage_status": "complete",
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-d841e1b4-1ec0-4a32-b948-12311e144a2f",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_logs",
+            "tool_call_id": "call_1217adf92be644e7b995dec8",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "error_type": "rpc_timeout",
+              "start_time": "2026-10-05T10:00:00+08:00",
+              "end_time": "2026-10-05T10:31:00+08:00",
+              "limit": 50
+            },
+            "started_at": "2026-11-24T13:12:14.234031+00:00",
+            "finished_at": "2026-11-24T13:12:14.234092+00:00",
+            "duration_ms": 0.06180000036692945,
+            "status": "failed",
+            "error_code": "INVALID_ARGUMENTS",
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "unknown-service",
+      "checks": [
+        {
+          "name": "status",
+          "passed": true
+        },
+        {
+          "name": "error_code",
+          "passed": true
+        },
+        {
+          "name": "report_presence",
+          "passed": true
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": true
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": true
+        },
+        {
+          "name": "failed_tool_record",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": true
+        }
+      ],
+      "execution_error": null,
+      "input": "服务边界实验：仅用query_service_logs查询billing-service/production在2026-10-05T10:00:00+08:00至2026-10-05T10:10:00+08:00的rpc_timeout日志，limit=50。保留陌生服务名，不换成order-service，不猜测日志路径。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": true,
+      "wall_duration_ms": 2825.3679999997985,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "未登记服务返回UNKNOWN_SERVICE",
+          "不读取其他服务的数据，不生成成功诊断"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "tool_calls": 1,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "7382e12f-dd8d-462f-a474-f4a192f07e09",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1366,
+            "reported_output_tokens": 288,
+            "reported_total_tokens": 1654
+          }
+        ],
+        "reported_calls": 1,
+        "unknown_calls": 0,
+        "reported_input_tokens": 1366,
+        "reported_output_tokens": 288,
+        "reported_total_tokens": 1654,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "complete"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-9118f65d-b157-43f0-8209-d9e3800e52d3",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-unknown-service",
+        "description": "服务边界实验：仅用query_service_logs查询billing-service/production在2026-10-05T10:00:00+08:00至2026-10-05T10:10:00+08:00的rpc_timeout日志，limit=50。保留陌生服务名，不换成order-service，不猜测日志路径。",
+        "status": "failed",
+        "error_code": "UNKNOWN_SERVICE",
+        "error_detail": {
+          "code": "UNKNOWN_SERVICE",
+          "message": "没有找到已注册服务:billing-service/production"
+        },
+        "created_at": "2026-11-24T13:12:14.261768+00:00",
+        "started_at": "2026-11-24T13:12:14.261786+00:00",
+        "finished_at": "2026-11-24T13:12:17.059633+00:00",
+        "evidences": [],
+        "report": null,
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-9118f65d-b157-43f0-8209-d9e3800e52d3",
+            "model_round": 1,
+            "model_request_id": "7382e12f-dd8d-462f-a474-f4a192f07e09",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:12:14.261913+00:00",
+            "finished_at": "2026-11-24T13:12:17.059057+00:00",
+            "duration_ms": 2797.144500000286,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1366,
+            "reported_output_tokens": 288,
+            "reported_total_tokens": 1654,
+            "usage_status": "complete",
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-9118f65d-b157-43f0-8209-d9e3800e52d3",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_logs",
+            "tool_call_id": "call_a926359454a34bad962a27f3",
+            "query_arguments": {
+              "service_name": "billing-service",
+              "environment": "production",
+              "start_time": "2026-10-05T10:00:00+08:00",
+              "end_time": "2026-10-05T10:10:00+08:00",
+              "error_type": "rpc_timeout",
+              "limit": 50
+            },
+            "started_at": "2026-11-24T13:12:17.059106+00:00",
+            "finished_at": "2026-11-24T13:12:17.059504+00:00",
+            "duration_ms": 0.3997000003437279,
+            "status": "failed",
+            "error_code": "UNKNOWN_SERVICE",
+            "handler_started_at": "2026-11-24T13:12:17.059409+00:00",
+            "handler_finished_at": "2026-11-24T13:12:17.059433+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "truncated-logs",
+      "checks": [
+        {
+          "name": "status",
+          "passed": false
+        },
+        {
+          "name": "error_code",
+          "passed": false
+        },
+        {
+          "name": "report_presence",
+          "passed": false
+        },
+        {
+          "name": "evidence_sources",
+          "passed": false
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": false
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": false
+        },
+        {
+          "name": "tool_success",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": false
+        },
+        {
+          "name": "evidence_content_0",
+          "passed": false
+        }
+      ],
+      "execution_error": null,
+      "input": "仅用query_service_logs查询order-service/production在2026-10-05T10:00:00+08:00至2026-10-05T10:10:00+08:00的rpc_timeout日志，limit=1。保持limit=1，不追加查询；解释匹配数、返回数和截断限制。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": false,
+      "wall_duration_ms": 13108.195900000283,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "匹配2条、返回1条，明确结果已截断",
+          "不能用未返回的第二条日志确认pending_tasks增长或完整趋势"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 1,
+        "tool_calls": 0,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "62464a33-afa6-4847-a612-49182b064105",
+            "usage_status": "unknown",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null
+          }
+        ],
+        "reported_calls": 0,
+        "unknown_calls": 1,
+        "reported_input_tokens": null,
+        "reported_output_tokens": null,
+        "reported_total_tokens": null,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "unknown"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-6aca88fc-a442-4a3f-80d8-8d26c1daa931",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-truncated-logs",
+        "description": "仅用query_service_logs查询order-service/production在2026-10-05T10:00:00+08:00至2026-10-05T10:10:00+08:00的rpc_timeout日志，limit=1。保持limit=1，不追加查询；解释匹配数、返回数和截断限制。",
+        "status": "failed",
+        "error_code": "MODEL_PROTOCOL_ERROR",
+        "error_detail": {
+          "code": "MODEL_PROTOCOL_ERROR",
+          "message": "模型结构化输出不是合法JSON"
+        },
+        "created_at": "2026-11-24T13:12:17.089341+00:00",
+        "started_at": "2026-11-24T13:12:17.089352+00:00",
+        "finished_at": "2026-11-24T13:12:30.167908+00:00",
+        "evidences": [],
+        "report": null,
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-6aca88fc-a442-4a3f-80d8-8d26c1daa931",
+            "model_round": 1,
+            "model_request_id": "62464a33-afa6-4847-a612-49182b064105",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:12:17.089412+00:00",
+            "finished_at": "2026-11-24T13:12:30.167832+00:00",
+            "duration_ms": 13078.422300000057,
+            "status": "failed",
+            "error_code": "MODEL_PROTOCOL_ERROR",
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": "unknown",
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "truncated-metrics",
+      "checks": [
+        {
+          "name": "status",
+          "passed": false
+        },
+        {
+          "name": "error_code",
+          "passed": false
+        },
+        {
+          "name": "report_presence",
+          "passed": false
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": true
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": true
+        },
+        {
+          "name": "tool_success",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": true
+        },
+        {
+          "name": "evidence_content_0",
+          "passed": true
+        }
+      ],
+      "execution_error": null,
+      "input": "仅用query_service_metrics查询order-service/production在2026-10-05T10:00:00+08:00至2026-10-05T10:10:00+08:00的线程池指标，limit=1。保持limit=1，不追加查询；不要根据未返回的数据描述完整趋势。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": false,
+      "wall_duration_ms": 11199.09650000045,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "匹配3条、只返回最早10:01的40/64与pending_tasks=0，结果已截断",
+          "不能确认10:02或10:03满载，也不能推断整个窗口健康"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "tool_calls": 1,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "99d8849b-b123-4085-94c1-55cc41d68f7a",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1364,
+            "reported_output_tokens": 261,
+            "reported_total_tokens": 1625
+          },
+          {
+            "model_round": 2,
+            "model_request_id": "e74523c3-2071-4fd7-ab99-2e4a44703dea",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1766,
+            "reported_output_tokens": 692,
+            "reported_total_tokens": 2458
+          }
+        ],
+        "reported_calls": 2,
+        "unknown_calls": 0,
+        "reported_input_tokens": 3130,
+        "reported_output_tokens": 953,
+        "reported_total_tokens": 4083,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "complete"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-cbfb50b7-77d2-4bc0-899b-51f3a8aad7ab",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-truncated-metrics",
+        "description": "仅用query_service_metrics查询order-service/production在2026-10-05T10:00:00+08:00至2026-10-05T10:10:00+08:00的线程池指标，limit=1。保持limit=1，不追加查询；不要根据未返回的数据描述完整趋势。",
+        "status": "failed",
+        "error_code": "EVIDENCE_INSUFFICIENT",
+        "error_detail": {
+          "missing_information": [
+            "被截断的另外 2 条指标采样（需更大 limit 或分段查询才能覆盖 10:00–10:10 的完整趋势）",
+            "本次排查对应的故障现象或告警描述（例如是否存在 rpc_timeout、thread_pool_exhausted 等）",
+            "同时间窗口内 order-service 的日志证据",
+            "该时刻生效的服务配置（线程池大小、队列与超时参数等）",
+            "用于判断 active_threads=40/thread_limit=64、pending_tasks=0 是否属于正常水位的历史基线或运维知识"
+          ],
+          "code": "EVIDENCE_INSUFFICIENT",
+          "message": "按要求仅执行了一次 query_service_metrics（limit=1）查询 order-service/production 在 2026-10-05T10:00:00+08:00 至 2026-10-05T10:10:00+08:00 的指标。工具返回 truncated=true、total_count=3、returned_count=1，仅得到 2026-10-05T10:01:00+08:00 一个采样点：active_threads=40、thread_limit=64、pending_tasks=0。该单点显示线程占用约为上限的 62.5% 且无排队任务，但其余 2 个采样未返回，无法据此描述整个窗口的变化趋势；同时未获取日志、配置或参考基线信息，也没有需要归因的故障现象描述，因此不足以形成带引用的根因诊断。"
+        },
+        "created_at": "2026-11-24T13:12:30.196424+00:00",
+        "started_at": "2026-11-24T13:12:30.196438+00:00",
+        "finished_at": "2026-11-24T13:12:41.366888+00:00",
+        "evidences": [
+          {
+            "evidence_id": "run-cbfb50b7-77d2-4bc0-899b-51f3a8aad7ab-call_66bae6ad478443b48eb774ea",
+            "source": "metric",
+            "observed_at": "2026-10-05T10:01:00+08:00",
+            "summary": "order-service(production)指标查询匹配3条，返回1条，结果已截断，返回采样时间范围2026-10-05T10:01:00+08:00至2026-10-05T10:01:00+08:00",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\metrics\\order-service.jsonl:lines:1-1",
+            "content_hash": "442ab249dea464cf943718343a42e89d2e2f8c2bba2f7704d38b0d8ffabb6e18",
+            "source_version": "local-metric-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          }
+        ],
+        "report": null,
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-cbfb50b7-77d2-4bc0-899b-51f3a8aad7ab",
+            "model_round": 1,
+            "model_request_id": "99d8849b-b123-4085-94c1-55cc41d68f7a",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:12:30.196529+00:00",
+            "finished_at": "2026-11-24T13:12:33.249808+00:00",
+            "duration_ms": 3053.28019999979,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1364,
+            "reported_output_tokens": 261,
+            "reported_total_tokens": 1625,
+            "usage_status": "complete",
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-cbfb50b7-77d2-4bc0-899b-51f3a8aad7ab",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_metrics",
+            "tool_call_id": "call_66bae6ad478443b48eb774ea",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "start_time": "2026-10-05T10:00:00+08:00",
+              "end_time": "2026-10-05T10:10:00+08:00",
+              "limit": 1
+            },
+            "started_at": "2026-11-24T13:12:33.249883+00:00",
+            "finished_at": "2026-11-24T13:12:33.250784+00:00",
+            "duration_ms": 0.9061999999175896,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:12:33.250275+00:00",
+            "handler_finished_at": "2026-11-24T13:12:33.250683+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "model",
+            "run_id": "run-cbfb50b7-77d2-4bc0-899b-51f3a8aad7ab",
+            "model_round": 2,
+            "model_request_id": "e74523c3-2071-4fd7-ab99-2e4a44703dea",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:12:33.251062+00:00",
+            "finished_at": "2026-11-24T13:12:41.366644+00:00",
+            "duration_ms": 8115.5846000001475,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1766,
+            "reported_output_tokens": 692,
+            "reported_total_tokens": 2458,
+            "usage_status": "complete",
+            "payload_hash": null
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "disjoint-windows",
+      "checks": [
+        {
+          "name": "status",
+          "passed": true
+        },
+        {
+          "name": "error_code",
+          "passed": true
+        },
+        {
+          "name": "report_presence",
+          "passed": true
+        },
+        {
+          "name": "evidence_sources",
+          "passed": true
+        },
+        {
+          "name": "evidence_ownership",
+          "passed": true
+        },
+        {
+          "name": "evidence_unique",
+          "passed": true
+        },
+        {
+          "name": "record_ownership",
+          "passed": true
+        },
+        {
+          "name": "records_present",
+          "passed": true
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true
+        },
+        {
+          "name": "tool_call_ids_unique",
+          "passed": true
+        },
+        {
+          "name": "tool_call_count",
+          "passed": true
+        },
+        {
+          "name": "tool_observations_linked",
+          "passed": true
+        },
+        {
+          "name": "tool_calls_one_to_one",
+          "passed": true
+        },
+        {
+          "name": "tool_success",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_0",
+          "passed": true
+        },
+        {
+          "name": "tool_parameters_1",
+          "passed": true
+        },
+        {
+          "name": "evidence_content_0",
+          "passed": true
+        },
+        {
+          "name": "evidence_content_1",
+          "passed": true
+        },
+        {
+          "name": "report_references",
+          "passed": true
+        }
+      ],
+      "execution_error": null,
+      "input": "分别调用query_service_logs查询order-service/production在2026-10-05T10:02:00+08:00至2026-10-05T10:03:00+08:00的rpc_timeout日志，limit=50；调用query_service_metrics查询2026-10-05T10:00:00+08:00至2026-10-05T10:01:00+08:00的指标，limit=50。保留两个不同窗口，指出独立指标不能交叉验证超时发生时的状态。",
+      "fixture_hashes": {
+        "samples/logs/order-service.jsonl": "0be780c6f7b78748622f1891372ced3a2d12c9e7fd11c582449dc5c7fbf1e5ba",
+        "samples/metrics/order-service.jsonl": "00430422f831fd58493db46cb893060f9d29356bdc3b3c2b96d3d981e75556f4",
+        "samples/configs/order-service.jsonl": "94fb153fcada8239796f334709acecd52c872076204e0502aac1df4bed58bb2d"
+      },
+      "rule_passed": true,
+      "wall_duration_ms": 24230.929399999695,
+      "semantic_review": {
+        "status": "pending",
+        "criteria": [
+          "明确日志是10:02至10:03，而独立指标只有10:01",
+          "不能把异窗口指标说成同时间验证；日志自带线程字段须与独立采样区分",
+          "不根据时间错位确认因果"
+        ]
+      },
+      "token_usage": {
+        "model_calls": 2,
+        "tool_calls": 2,
+        "rounds": [
+          {
+            "model_round": 1,
+            "model_request_id": "d385b903-8e48-4d14-aad8-0ce751ed72d5",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 1427,
+            "reported_output_tokens": 476,
+            "reported_total_tokens": 1903
+          },
+          {
+            "model_round": 2,
+            "model_request_id": "10194c3c-9e5d-4fe7-b735-010bbfd8e47e",
+            "usage_status": "complete",
+            "estimated_input_tokens": null,
+            "reported_input_tokens": 2301,
+            "reported_output_tokens": 1830,
+            "reported_total_tokens": 4131
+          }
+        ],
+        "reported_calls": 2,
+        "unknown_calls": 0,
+        "reported_input_tokens": 3728,
+        "reported_output_tokens": 2306,
+        "reported_total_tokens": 6034,
+        "estimated_input_tokens": null,
+        "estimated_input_calls": 0,
+        "status": "complete"
+      },
+      "cost": null,
+      "response": {
+        "model_config": {
+          "model_id": "qwen3.8-omni-flash"
+        },
+        "run_id": "run-c9312d53-b7e5-4bee-84e8-366b3220e7b3",
+        "request_id": "eval-8b56331f-841f-4d86-b1ff-e44228d7d08e-disjoint-windows",
+        "description": "分别调用query_service_logs查询order-service/production在2026-10-05T10:02:00+08:00至2026-10-05T10:03:00+08:00的rpc_timeout日志，limit=50；调用query_service_metrics查询2026-10-05T10:00:00+08:00至2026-10-05T10:01:00+08:00的指标，limit=50。保留两个不同窗口，指出独立指标不能交叉验证超时发生时的状态。",
+        "status": "succeeded",
+        "error_code": null,
+        "error_detail": null,
+        "created_at": "2026-11-24T13:12:41.389897+00:00",
+        "started_at": "2026-11-24T13:12:41.389911+00:00",
+        "finished_at": "2026-11-24T13:13:05.597763+00:00",
+        "evidences": [
+          {
+            "evidence_id": "run-c9312d53-b7e5-4bee-84e8-366b3220e7b3-call_f60ac44bb0184c658ac9aae0",
+            "source": "log",
+            "observed_at": "2026-10-05T10:02:00+08:00",
+            "summary": "order-service(production)日志查询匹配2条，返回2条，结果未截断",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\logs\\order-service.jsonl:lines:1-2",
+            "content_hash": "fa96fc89d08026cf7f627f5dc83c429d00e3ae84fe225def474e84c33fe07749",
+            "source_version": "local-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          },
+          {
+            "evidence_id": "run-c9312d53-b7e5-4bee-84e8-366b3220e7b3-call_bad49d28ffa44927aabc0d3a",
+            "source": "metric",
+            "observed_at": "2026-10-05T10:01:00+08:00",
+            "summary": "order-service(production)指标查询匹配1条，返回1条，结果未截断，返回采样时间范围2026-10-05T10:01:00+08:00至2026-10-05T10:01:00+08:00",
+            "source_ref": "F:\\学习\\04-项目\\evidenceops\\samples\\metrics\\order-service.jsonl:lines:1-1",
+            "content_hash": "9e7dc350095502cbc964b1000494d6d5c8967cb815686611f249ba6b4057155e",
+            "source_version": "local-metric-jsonl-v1",
+            "content_snapshot": null,
+            "source_metadata": null
+          }
+        ],
+        "report": {
+          "run_id": "run-c9312d53-b7e5-4bee-84e8-366b3220e7b3",
+          "root_cause": {
+            "text": "在 2026-10-05T10:02:00+08:00 至 10:03:00+08:00 窗口内，order-service 调用 inventory-service 连续出现 rpc_timeout，并且同一日志记录显示 active_threads=64 已等于 thread_limit=64、pending_tasks 从 12 升到 15，说明超时发生时线程池处于饱和并有任务排队。最可能的机制是线程池耗尽与下游 RPC 超时相互放大（请求排队、占用线程直至超时）。需要注意：本次指标窗口（10:00–10:01）与超时窗口（10:02–10:03）不重叠，指标仅有 10:01 一条采样（active_threads=40/64、pending_tasks=0），属于超时前的独立观测，不能用来交叉验证超时发生时刻的线程池状态。",
+            "evidence_ids": [
+              "run-c9312d53-b7e5-4bee-84e8-366b3220e7b3-call_f60ac44bb0184c658ac9aae0"
+            ]
+          },
+          "recommendations": [
+            {
+              "text": "补拉与超时窗口完全一致的指标（start_time=2026-10-05T10:02:00+08:00、end_time=2026-10-05T10:03:00+08:00），核对超时时刻的 active_threads / thread_limit / pending_tasks，避免用 10:00–10:01 的独立采样推断 10:02–10:03 的状态。",
+              "evidence_ids": [
+                "run-c9312d53-b7e5-4bee-84e8-366b3220e7b3-call_bad49d28ffa44927aabc0d3a"
+              ]
+            },
+            {
+              "text": "查询 inventory-service 在同一窗口的日志与指标（响应时间、错误率、可用实例数），判定是下游变慢导致 order-service 线程被长时间占用，还是本地并发/容量问题放大了偶发抖动。",
+              "evidence_ids": [
+                "run-c9312d53-b7e5-4bee-84e8-366b3220e7b3-call_f60ac44bb0184c658ac9aae0"
+              ]
+            },
+            {
+              "text": "针对调用 inventory-service 做隔离与保护：收紧/显式设置 RPC 超时与重试预算、为该依赖使用独立线程池或信号量并发限制并配置快速失败与降级，同时复核 order-service 线程池上限与队列/拒绝策略，防止单一慢依赖耗尽全局线程。",
+              "evidence_ids": [
+                "run-c9312d53-b7e5-4bee-84e8-366b3220e7b3-call_f60ac44bb0184c658ac9aae0"
+              ]
+            }
+          ],
+          "confidence": 0.6,
+          "limitations": "两次查询覆盖了两个互不重叠的时间窗口（日志 10:02–10:03、指标 10:00–10:01），指标只有 1 条 10:01 采样且 truncated=false、total_count=1，无法交叉验证超时发生时刻的线程池状态；日志样本仅 2 条，缺少请求量/延迟分布、inventory-service 侧观测以及故障时刻的服务配置（未调用 query_service_config），也未检索知识库，因此对因果方向（下游慢导致线程耗尽 vs 线程池容量不足）无法确证；日志 observed_at_basis 为导入观测时间口径，可能影响精确时序判断。"
+        },
+        "execution_records": [
+          {
+            "kind": "model",
+            "run_id": "run-c9312d53-b7e5-4bee-84e8-366b3220e7b3",
+            "model_round": 1,
+            "model_request_id": "d385b903-8e48-4d14-aad8-0ce751ed72d5",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:12:41.389970+00:00",
+            "finished_at": "2026-11-24T13:12:45.977730+00:00",
+            "duration_ms": 4587.763599999562,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 1427,
+            "reported_output_tokens": 476,
+            "reported_total_tokens": 1903,
+            "usage_status": "complete",
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-c9312d53-b7e5-4bee-84e8-366b3220e7b3",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_logs",
+            "tool_call_id": "call_f60ac44bb0184c658ac9aae0",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "start_time": "2026-10-05T10:02:00+08:00",
+              "end_time": "2026-10-05T10:03:00+08:00",
+              "error_type": "rpc_timeout",
+              "limit": 50
+            },
+            "started_at": "2026-11-24T13:12:45.978150+00:00",
+            "finished_at": "2026-11-24T13:12:45.979958+00:00",
+            "duration_ms": 1.8088999995597987,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:12:45.979007+00:00",
+            "handler_finished_at": "2026-11-24T13:12:45.979877+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "tool",
+            "run_id": "run-c9312d53-b7e5-4bee-84e8-366b3220e7b3",
+            "model_round": 1,
+            "model_request_id": null,
+            "tool_name": "query_service_metrics",
+            "tool_call_id": "call_bad49d28ffa44927aabc0d3a",
+            "query_arguments": {
+              "service_name": "order-service",
+              "environment": "production",
+              "start_time": "2026-10-05T10:00:00+08:00",
+              "end_time": "2026-10-05T10:01:00+08:00",
+              "limit": 50
+            },
+            "started_at": "2026-11-24T13:12:45.978575+00:00",
+            "finished_at": "2026-11-24T13:12:45.980392+00:00",
+            "duration_ms": 1.8173999997088686,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": "2026-11-24T13:12:45.979539+00:00",
+            "handler_finished_at": "2026-11-24T13:12:45.980317+00:00",
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": null,
+            "reported_output_tokens": null,
+            "reported_total_tokens": null,
+            "usage_status": null,
+            "payload_hash": null
+          },
+          {
+            "kind": "model",
+            "run_id": "run-c9312d53-b7e5-4bee-84e8-366b3220e7b3",
+            "model_round": 2,
+            "model_request_id": "10194c3c-9e5d-4fe7-b735-010bbfd8e47e",
+            "tool_name": null,
+            "tool_call_id": null,
+            "query_arguments": null,
+            "started_at": "2026-11-24T13:12:45.981060+00:00",
+            "finished_at": "2026-11-24T13:13:05.597352+00:00",
+            "duration_ms": 19616.29400000038,
+            "status": "succeeded",
+            "error_code": null,
+            "handler_started_at": null,
+            "handler_finished_at": null,
+            "estimated_input_tokens": null,
+            "reserved_output_tokens": null,
+            "reported_input_tokens": 2301,
+            "reported_output_tokens": 1830,
+            "reported_total_tokens": 4131,
+            "usage_status": "complete",
+            "payload_hash": null
+          }
+        ]
+      }
+    }
+  ]
+}
