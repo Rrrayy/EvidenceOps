@@ -21,9 +21,9 @@
 
 **Every diagnosis claim is bound to evidence captured within the same Run** — source, observation time, location, version, content hash, and an archived snapshot — so conclusions can be re-checked after the fact, even after the original log files rotate.
 
-<p align="center"><img src="docs/assets/evidenceops-console-demo.gif" alt="Animated EvidenceOps frontend tour showing the workbench, model selection, connection form and evaluation page" width="880"/></p>
+<p align="center"><a href="docs/assets/console-evidence-citation.png"><img src="docs/assets/console-evidence-citation.png" alt="Mock diagnosis with evidence citations and the Run timeline" width="880"></a></p>
 
-*This animation shows frontend screens and navigation. It does not run a diagnosis or generate a report.*
+*Mock demo · Select a citation to inspect its source. The timeline shows the order of tool calls.*
 
 A local workbench for diagnosing software incidents. The Agent queries logs, metrics, configuration, and troubleshooting references through bounded, read-only tools, then links diagnosis claims to Evidence collected during the same Run. The web console provides execution traces, evidence inspection, model connection management, and persisted Run history.
 

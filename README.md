@@ -21,9 +21,9 @@
 
 **每一条诊断结论都绑定同一次 Run 内采集的证据**——来源、观测时间、位置、版本、内容哈希与归档快照——事后可对质，即使原始日志已经轮转。
 
-<p align="center"><img src="docs/assets/evidenceops-console-demo.gif" alt="EvidenceOps 前端动态演示，展示工作台、模型选择、连接表单和评测页面" width="880"/></p>
+<p align="center"><a href="docs/assets/console-evidence-citation.png"><img src="docs/assets/console-evidence-citation.png" alt="Mock 演示报告、证据引用与运行时间线" width="880"></a></p>
 
-*动态演示展示前端页面与导航，没有运行诊断或生成报告。*
+*Mock 演示 · 点击报告中的证据编号可查看来源，右侧时间线记录工具调用顺序。*
 
 EvidenceOps 是面向软件运行故障的本机诊断工作台。Agent 通过受限的只读工具查询日志、指标、配置和排障资料，将本次 Run 中收集的 Evidence 与诊断建议关联起来。网页控制台提供运行跟踪、证据检查、模型连接管理和历史回查。
 
